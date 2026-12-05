@@ -240,6 +240,27 @@ input[readonly] { background:var(--line); color:var(--sub); }
 .dbtns .btn { padding:8px 4px; font-size:14px; }
 .toast { bottom:calc(64px + env(safe-area-inset-bottom)); font-size:13px; padding:8px 14px; }
 
+/* ---- 补资产编号 ---- */
+.bdstat { font-size:14px; margin-bottom:10px; } .bdstat b { color:var(--main); font-size:18px; }
+.bdq { margin-top:12px; }
+.bdseg { margin-top:10px; }
+.bdseg button { font-size:13px; padding:7px 4px; }
+.bdpic { width:44px; height:44px; flex:none; border-radius:8px; overflow:hidden; background:var(--bg); display:grid; place-items:center; color:var(--ok); font-size:20px; border:1px solid var(--line); }
+.bdpic.ok { border-color:var(--ok); }
+.bdpic img, .bdpic .ph { width:100%; height:100%; border-radius:0; }
+.gh { margin:10px 0 2px; padding:4px 8px; border-radius:6px; background:var(--bg); font-size:12px; color:var(--sub); font-weight:600; position:sticky; top:0; }
+.gh b { color:var(--main); }
+.bdcard { background:var(--bg); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+.bdname { font-size:17px; font-weight:700; } .bdsub { font-size:13px; color:var(--sub); margin-top:2px; }
+.bdtile { width:200px; margin:10px auto 8px; }
+.bdtile .pv { width:200px; height:150px; border-radius:10px; font-size:14px; }
+.bdtile .pbtn { font-size:15px; padding:7px 0; margin-top:6px; }
+.bdtile .plabel { font-size:13px; margin-bottom:4px; }
+.bdtile .pv img { object-fit:contain; }
+#bindSheet .dsheet { max-height:92vh; }
+#bindSheet .dbtns { position:sticky; bottom:0; background:var(--card); padding-top:8px; }
+#bUndo { margin-top:10px; }
+
 /* ---- 名称写在格子里 ---- */
 #fields .f { margin-bottom:6px; }
 .fl { display:flex; gap:6px; }
@@ -284,6 +305,7 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
   <div class="seg" id="tabs">
     <button data-tab="new" class="on"><span id="roomLabel">记录</span></button>
     <button data-tab="list">已记录</button>
+    <button data-tab="bind">补资产编号</button>
   </div>
 </div>
 <main id="main">
@@ -315,6 +337,20 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
     </div>
   </section>
 
+  <section id="pageBind" class="hidden">
+    <div class="card">
+      <div class="bdstat" id="bindStat"></div>
+      <button class="btn block" id="bindScan" type="button">扫设备条码</button>
+      <div class="hint">扫到设备条码，会直接跳到这台设备：接着扫资产编号、拍资产标签照片、需要的话改位置</div>
+      <input id="bindScanDev" class="hidden" autocomplete="off">
+      <input id="bindQ" class="bdq" placeholder="条码扫不出来：搜名称、型号、条码、位置" autocomplete="off">
+      <div class="seg mini bdseg"><button type="button" id="bindTodo" class="on">还没补的</button><button type="button" id="bindDone">已补的</button><button type="button" id="bindGroup">按位置分组</button></div>
+    </div>
+    <div class="card" id="bindList"></div>
+    <button class="btn ghost block hidden" id="bindMore" type="button">显示更多</button>
+    <input type="file" id="bCam" accept="image/*" capture="environment" class="hidden">
+  </section>
+
   <section id="pageList" class="hidden">
     <div class="selbar">
       <button class="btn ghost" id="selAll" type="button">全选</button>
@@ -343,6 +379,17 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
   <button type="button" id="scanPhoto">拍照识别（更清楚）</button>
   <input type="file" id="scanFile" accept="image/*" capture="environment" class="hidden">
   <button class="btn" id="scanCancel" type="button">取消</button>
+</div>
+<div class="mask hidden" id="bindSheet">
+  <div class="sheet dsheet">
+    <div class="dhead"><h2>补资产编号</h2></div>
+    <div id="bindSheetBody"></div>
+    <div class="dbtns">
+      <button class="btn" id="bSave" type="button">保存，扫下一台</button>
+      <button class="btn ghost" id="bCancel" type="button">取消</button>
+    </div>
+    <button class="btn danger block hidden" id="bUndo" type="button">撤销这一条</button>
+  </div>
 </div>
 <div class="mask hidden" id="detail">
   <div class="sheet dsheet">
@@ -481,6 +528,13 @@ const TYPES = {
     { k: "标签编号", more: true, hint: "手持终端绑定用，可不填" },
     { k: "备注", area: true },
   ], extraPhotos: ["设备标签照片", "资产标签照片", "铭牌照片"] },      // 只在设备详情里显示，选填
+  // 「补资产编号」页保存的记录：已统计的设备补上资产编号、资产标签照片、新位置；和设备同一张表，电脑端按「补资产编号 = 是」当作同一台
+  bind: { label: "补资产编号", table: "设备", hidden: true,
+    layout: ["设备编号", "资产编号", "设备名称", "型号", "位置"],
+    fields: [
+    { k: "设备编号" }, { k: "资产编号" }, { k: "设备名称" }, { k: "型号" }, { k: "位置", place: "line" },
+    { k: "补资产编号", hidden: true, fixed: "是" },
+  ], extraPhotos: ["资产标签照片"] },
 };
 const PHOTO_COL = "照片";
 // 旧版草稿里设备标签照片叫「标签照片」，读取时当作「设备标签照片」
@@ -1303,6 +1357,45 @@ const PATTERNS = [
   [/^([A-Z])区$/, m => `Khu ${m[1]}`],
   [/^删除已导出的 (\d+) 条记录（含照片）？删除后不能恢复。$/, m => `Xóa ${m[1]} bản ghi đã xuất (kèm ảnh)? Không thể khôi phục.`],
 ];
+Object.assign(VI, {
+ "补资产编号": "Gán mã tài sản",
+ "扫设备条码": "Quét mã vạch thiết bị",
+ "还没补的": "Chưa gán",
+ "已补的": "Đã gán",
+ "按位置分组": "Nhóm theo vị trí",
+ "条码扫不出来：搜名称、型号、条码、位置": "Không quét được: tìm theo tên, model, mã vạch, vị trí",
+ "扫到设备条码，会直接跳到这台设备：接着扫资产编号、拍资产标签照片、需要的话改位置": "Quét mã vạch thiết bị sẽ nhảy thẳng tới thiết bị đó: tiếp theo quét mã tài sản, chụp ảnh tem tài sản, đổi vị trí nếu cần",
+ "显示更多": "Xem thêm",
+ "保存，扫下一台": "Lưu, quét máy tiếp theo",
+ "保存修改": "Lưu chỉnh sửa",
+ "撤销这一条": "Hủy mục này",
+ "还剩": "Còn",
+ "台没有资产编号 · 已补": "máy chưa có mã tài sản · đã gán",
+ "还没有设备清单：请联网打开一次手机端（电脑上要先发布）": "Chưa có danh sách thiết bị: hãy mở ứng dụng khi có mạng một lần (máy tính cần phát hành trước)",
+ "还没有设备清单": "Chưa có danh sách thiết bị",
+ "没有找到": "Không tìm thấy",
+ "都补完了 🎉": "Đã gán hết 🎉",
+ "还没有补过": "Chưa gán máy nào",
+ "（没有位置）": "(Không có vị trí)",
+ "设备条码": "Mã vạch thiết bị",
+ "现在的位置：": "Vị trí hiện tại: ",
+ "资产标签照片": "Ảnh tem tài sản",
+ "请扫或填资产编号": "Hãy quét hoặc nhập mã tài sản",
+ "请拍资产标签照片": "Hãy chụp ảnh tem tài sản",
+ "这个资产编号已经给了另一台设备": "Mã tài sản này đã gán cho thiết bị khác",
+ "这不是资产编号：它是设备条码 / 标签编号": "Đây không phải mã tài sản: đây là mã vạch thiết bị / mã thẻ",
+ "这个资产编号本机已经用在另一台设备上了": "Máy này đã dùng mã tài sản này cho thiết bị khác",
+ "撤销这条？它已经导出过了，这里撤销只是在手机上删除，电脑里不会跟着撤销。": "Hủy mục này? Mục đã xuất, hủy ở đây chỉ xóa trên điện thoại, trên máy tính sẽ không bị hủy theo.",
+ "撤销这条？这台设备会回到「还没补」。": "Hủy mục này? Thiết bị sẽ quay về 「Chưa gán」."
+});
+PATTERNS.push(
+  [/^台（待导出 (\d+)）$/, m => `máy (chờ xuất ${m[1]})`],
+  [/^已记录 (.+)$/, m => `Đã ghi ${m[1]}`],
+  [/^这个编号不能用：(.+)$/, m => `Mã này không dùng được: ${tr(m[1])}`],
+  [/^清单里没有这台设备：(.+)$/, m => `Không có thiết bị này trong danh sách: ${m[1]}`],
+  [/^(.+) 已经有资产编号 (.+)，不用补$/, m => `${m[1]} đã có mã tài sản ${m[2]}, không cần gán`],
+  [/^这是资产编号（(.+)已经有了），请扫设备条码$/, m => `Đây là mã tài sản (${m[1]} đã có), hãy quét mã vạch thiết bị`]
+);
 let lang = "zh";
 try { lang = localStorage.getItem("lang") === "vi" ? "vi" : "zh"; } catch {}
 // 一段文字 → 越南语（没有对应翻译的原样返回）。前后空格保留；「甲 · 乙」按段翻译。
@@ -1408,7 +1501,7 @@ const partList = v => String(v || "").split(/[\s,，;；、]+/).map(partClean).f
 const partRow = v => { const id = "pt_" + (++partSeq); return `<div class="fl"><div class="box"><input id="${id}" class="partin" value="${safe(v)}" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off"><label for="${id}">适用产品料号</label></div><button type="button" class="scanbtn" data-scan="${id}">扫码</button><button type="button" class="scanbtn" data-delpart>－</button></div>`; };
 const readParts = () => [...new Set([...document.querySelectorAll("#fields .partin")].map(i => partClean(i.value).toUpperCase()).filter(Boolean))];
 function syncFilled() {
-  for (const box of $("fields").querySelectorAll(".fl .box")) {
+  for (const box of document.querySelectorAll("#fields .fl .box, #bindSheet .fl .box")) {
     const c = box.querySelector("input,select,textarea");
     box.classList.toggle("filled", !!(c && c.value));
   }
@@ -1946,11 +2039,11 @@ async function renderList() {
     const def = TYPES[r.type];
     const name = displayName(def, r.data);
     const code = r.data[def.fields[0].k], serial = r.data["出厂编号"];
-    const line2 = def.cardLike ? r.data["库位"] : (nameKeyOf(def) ? [code || "自动编号", serial ? "SN " + serial : ""] : [r.data["资产编号"], r.data["厂商"]]).filter(Boolean).join(" · ");
+    const line2 = r.type === "bind" ? [code, (lang === "vi" ? "Mã TS " : "资产 ") + r.data["资产编号"]].join(" · ") : def.cardLike ? r.data["库位"] : (nameKeyOf(def) ? [code || "自动编号", serial ? "SN " + serial : ""] : [r.data["资产编号"], r.data["厂商"]]).filter(Boolean).join(" · ");
     const place = r.data["库位"] || r.data["位置"];
     const line3 = def.cardLike ? r.data["备注"] : def.noPhoto ? [r.data["初始库存"] ? "× " + r.data["初始库存"] : "", place].filter(Boolean).join(" · ")
       : [r.type === "fixture" ? "" : r.data["型号"] || r.data["规格"], T(r.data["类别"] || ""), place].filter(Boolean).join(" · ");
-    const pic = recPhoto(r, recs);        // 同型号共用照片：没拍的用同型号那张，淡色显示
+    const pic = r.type === "bind" ? { blob: xget(r, "资产标签照片"), shared: false } : recPhoto(r, recs);        // 同型号共用照片：没拍的用同型号那张，淡色显示
     let img = `<div class="ph"></div>`;
     if (pic.blob) { const u = URL.createObjectURL(pic.blob); urls.push(u); img = `<img src="${u}" class="${pic.shared ? "shared" : ""}" alt="">`; }
     const d = new Date(r.created), p2 = n => String(n).padStart(2, "0");
@@ -1982,6 +2075,7 @@ async function openDetail(id) {
   $("dBody").innerHTML = (photos ? `<div class="dphotos">${photos}</div>` : "") +
     `<div class="dgrid">${rows}<div class="k">录入时间</div><div class="v">${when}</div><div class="k">状态</div><div class="v">${r.exported ? "已导出" : "待导出"}</div></div>`;
   $("detail").dataset.id = id;
+  $("dEdit").classList.toggle("hidden", r.type === "bind"); $("dCopy").classList.toggle("hidden", r.type === "bind");
   $("detail").classList.remove("hidden");
 }
 function closeDetail() { $("detail").classList.add("hidden"); dUrls.splice(0).forEach(u => URL.revokeObjectURL(u)); }
@@ -2048,7 +2142,7 @@ function loadAutoDevices() {
       const d = window.DEVICES;
       if (d && Array.isArray(d.rows)) {
         AUTO = { at: d.at || "", rows: d.rows.map(r => ({ a: r[0], d: r[1], s: r[2], l: r[3], n: r[4], m: r[5], p: r[6] })) };
-        rebuildKnown(); paintKnownBar();
+        rebuildKnown(); paintKnownBar(); renderBind();
       }
       ok();
     };
@@ -2356,9 +2450,11 @@ $("tabs").addEventListener("click", e => {
   for (const x of $("tabs").children) x.classList.toggle("on", x === b);
   $("pageNew").classList.toggle("hidden", tab !== "new");
   $("pageList").classList.toggle("hidden", tab !== "list");
+  $("pageBind").classList.toggle("hidden", tab !== "bind");
   $("save").classList.toggle("hidden", tab !== "new");
   $("clearForm").classList.toggle("hidden", tab !== "new" || !!editingId);
   if (tab === "list") renderList();
+  if (tab === "bind") renderBind();
 });
 $("types").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -2489,6 +2585,187 @@ $("clearDone").onclick = async () => {
   renderList(); refreshCount(); refreshModelPhotos();
 };
 
+
+// ---- 补资产编号：扫设备条码 → 自动跳到这台设备的页面 → 扫资产编号、拍资产标签照片、改位置 → 保存后接着扫下一台 ------------
+// 设备清单来自 devices.js（电脑上发布的，已统计的设备）；补好的记成一条「补资产编号」记录，和别的记录一起导出，
+// 电脑端导入时自动当作「同一台」：给这台设备补上资产编号和照片、更新位置，不新增设备。
+let bindOpen = null;                 // { row, rec, scanned, photo, url }：正在补的这台
+let bindMode = "todo", bindGroup = false, bindShow = 60, bindQuery = "";
+const bindFold = s => foldText(s).replace(/sog/g, "s0g");
+const deviceMap = () => { const m = new Map(); for (const r of KNOWN.rows) if (r.d) m.set(codeKey(r.d), r); return m; };
+async function bindData() {
+  const recs = (await allRecs()).filter(r => r.type === "bind").sort((a, b) => b.created - a.created);
+  const done = new Map(recs.map(r => [codeKey(r.data["设备编号"]), r]));
+  const todo = KNOWN.rows.filter(r => r.d && !r.a && !done.has(codeKey(r.d)));
+  return { recs, done, todo };
+}
+const bindWords = q => bindFold(q).split(/\s+/).filter(Boolean);
+async function renderBind() {
+  if ($("pageBind").classList.contains("hidden")) return;
+  const { recs, todo } = await bindData();
+  const pend = recs.filter(r => !r.exported).length;
+  const total = KNOWN.rows.filter(r => r.d).length;
+  $("bindStat").innerHTML = total
+    ? `还剩 <b>${todo.length}</b> 台没有资产编号 · 已补 <b>${recs.length}</b> 台（待导出 ${pend}）`
+    : "还没有设备清单：请联网打开一次手机端（电脑上要先发布）";
+  $("bindTodo").classList.toggle("on", bindMode === "todo"); $("bindDone").classList.toggle("on", bindMode === "done");
+  $("bindGroup").classList.toggle("on", bindGroup); $("bindGroup").classList.toggle("hidden", bindMode !== "todo");
+  const words = bindWords(bindQuery);
+  let rows;
+  if (bindMode === "todo") rows = todo.filter(r => { const k = bindFold([r.n, r.m, r.d, r.s, r.l, r.p].join(" ")); return words.every(w => k.includes(w)); })
+    .map(r => ({ code: r.d, name: r.n, model: r.m, place: r.p, asset: "", done: false }));
+  else rows = recs.filter(r => { const d = r.data, k = bindFold([d["设备名称"], d["型号"], d["设备编号"], d["资产编号"], d["位置"]].join(" ")); return words.every(w => k.includes(w)); })
+    .map(r => ({ code: r.data["设备编号"], name: r.data["设备名称"], model: r.data["型号"], place: r.data["位置"], asset: r.data["资产编号"], done: true, exported: r.exported, rec: r }));
+  if (bindGroup && bindMode === "todo") rows.sort((a, b) => (a.place || "~").localeCompare(b.place || "~", "zh") || a.name.localeCompare(b.name, "zh"));
+  const shown = rows.slice(0, bindShow);
+  const urlList = [];
+  const line = r => {
+    let img = `<div class="ph">${r.done ? "✓" : ""}</div>`;
+    const blob = r.rec && xget(r.rec, "资产标签照片");
+    if (blob) { const u = URL.createObjectURL(blob); urlList.push(u); img = `<img src="${u}" alt="">`; }
+    return `<div class="item" data-bd="${safe(r.code)}"><div class="bdpic${r.done ? " ok" : ""}">${img}</div><div class="t"><div class="n"><span data-raw>${safe(r.name || r.code)}</span></div>` +
+      `<div class="s code" data-raw>${safe([r.code, r.asset ? (lang === "vi" ? "Mã TS " : "资产 ") + r.asset : ""].filter(Boolean).join(" · "))}</div>` +
+      `<div class="s" data-raw>${safe([r.model, r.place].filter(Boolean).join(" · "))}${r.done ? `</div><div class="s"><span class="tag ${r.exported ? "done" : ""}">${r.exported ? "已导出" : "待导出"}</span>` : ""}</div></div></div>`;
+  };
+  let html = "";
+  if (bindGroup && bindMode === "todo") {
+    let last = null, counts = new Map();
+    for (const r of rows) counts.set(r.place || "", (counts.get(r.place || "") || 0) + 1);
+    for (const r of shown) {
+      const p = r.place || "";
+      if (p !== last) { html += `<div class="gh"><span data-raw>${safe(p || T("（没有位置）"))}</span> <b>${counts.get(p)}</b></div>`; last = p; }
+      html += line(r);
+    }
+  } else html = shown.map(line).join("");
+  $("bindList").innerHTML = rows.length ? html : `<div class="empty">${!total ? "还没有设备清单" : bindMode === "todo" ? (words.length ? "没有找到" : "都补完了 🎉") : (words.length ? "没有找到" : "还没有补过")}</div>`;
+  $("bindMore").classList.toggle("hidden", rows.length <= bindShow);
+  bindUrls.splice(0).forEach(u => URL.revokeObjectURL(u)); bindUrls.push(...urlList);
+}
+const bindUrls = [];
+// 资产编号格里对上了别的编号时怎么说
+function bindHitText(h) {
+  if (h.src === "list") {
+    const who = [h.row.n, h.row.m, h.row.p].filter(Boolean).join(" · ");
+    return h.field === "资产编号" ? { main: "这个资产编号已经给了另一台设备", sub: who + "（" + T("设备条码") + " " + h.row.d + "）" }
+      : { main: "这不是资产编号：它是设备条码 / 标签编号", sub: who };
+  }
+  return { main: "这个资产编号本机已经用在另一台设备上了", sub: [h.name, h.place].filter(Boolean).join(" · ") };
+}
+function bindNote(box, hit) { box.innerHTML = hit ? `<div class="dupwarn">⚠️ ${safe(T(hit.main))}${hit.sub ? `<small>${safe(hit.sub)}</small>` : ""}</div>` : ""; }
+function bindCheck(scanned) {
+  const el = $("b_asset"); if (!el) return;
+  const hits = el.value.trim() ? findHits(el.value, bindOpen && bindOpen.rec ? bindOpen.rec.id : null) : [];
+  const first = hits[0] ? bindHitText(hits[0]) : null;
+  bindNote($("b_warn"), first);
+  if (first && scanned) { if (navigator.vibrate) navigator.vibrate([250, 100, 250, 100, 250]); beep(); toast("⚠️ " + T(first.main)); }
+  return hits;
+}
+function bindPhoto(blob) {
+  if (bindOpen.url) URL.revokeObjectURL(bindOpen.url);
+  bindOpen.photo = blob; bindOpen.url = blob ? URL.createObjectURL(blob) : null;
+  $("b_pv").innerHTML = blob ? `<img src="${bindOpen.url}" alt="">` : "未拍照";
+  $("b_shoot").textContent = blob ? "重拍" : "拍照";
+}
+async function openBind(row, rec, scanned) {
+  buildLocal(await allRecs());
+  const d = rec ? rec.data : null;
+  const dev = { code: d ? d["设备编号"] : row.d, name: d ? d["设备名称"] : row.n, model: d ? d["型号"] : row.m, place: row.p !== undefined ? row.p : (d ? d["位置"] : "") };
+  bindOpen = { dev, rec: rec || null, scanned: !!scanned, photo: rec ? xget(rec, "资产标签照片") || null : null, url: null };
+  const startPlace = d ? d["位置"] : dev.place;
+  $("bindSheetBody").innerHTML =
+    `<div class="bdcard"><div class="bdname" data-raw>${safe(dev.name || dev.code)}</div><div class="bdsub" data-raw>${safe([dev.model, T("设备条码") + " " + dev.code].filter(Boolean).join(" · "))}</div></div>` +
+    `<div class="fl"><div class="box"><input id="b_asset" data-raw value="${safe(d ? d["资产编号"] : "")}" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off"><label for="b_asset">资产编号 <b>*</b></label></div><button type="button" class="scanbtn" data-bdscan="b_asset">扫码</button></div>` +
+    `<div id="b_warn"></div>` +
+    `<div class="ptile bdtile"><div class="plabel">资产标签照片 <b>*</b></div><div class="pv" id="b_pv">未拍照</div><button class="pbtn" id="b_shoot" type="button">拍照</button></div>` +
+    placeHtml({ k: "位置", place: "line" }, TREE ? { lib: startPlace } : parsePlace(startPlace), "b") +
+    `<div class="hint" data-raw>${safe(T("现在的位置：") + (dev.place || "—"))}</div>`;
+  $("bindSheet").dataset.start = startPlace || "";
+  $("bUndo").classList.toggle("hidden", !rec);
+  $("bSave").textContent = rec ? "保存修改" : "保存，扫下一台";
+  placeOpen["b"] = false;
+  bindPhoto(bindOpen.photo);
+  for (const box of $("bindSheetBody").querySelectorAll(".fl .box")) { const c = box.querySelector("input"); box.classList.toggle("filled", !!(c && c.value)); }
+  $("bindSheet").classList.remove("hidden");
+  if (!rec && scanned) setTimeout(() => { if (bindOpen && !$("b_asset").value) startScan("b_asset"); }, 300);   // 直接接着扫资产编号
+}
+function closeBind() {
+  if (bindOpen && bindOpen.url) URL.revokeObjectURL(bindOpen.url);
+  bindOpen = null; $("bindSheet").classList.add("hidden"); $("bindSheetBody").innerHTML = "";
+}
+async function saveBind() {
+  if (!bindOpen) return;
+  const asset = String($("b_asset").value).replace(/[^A-Za-z0-9-]/g, "").toUpperCase();
+  if (!asset) { toast("请扫或填资产编号"); $("b_asset").focus(); return; }
+  $("b_asset").value = asset;
+  const hits = bindCheck(false);
+  if (hits && hits.length) { toast("这个编号不能用：" + T(bindHitText(hits[0]).main)); return; }
+  if (!bindOpen.photo) { toast("请拍资产标签照片"); return; }
+  const place = placeValue(placeState("b"));
+  if (place.error) { toast(place.error); return; }
+  const dev = bindOpen.dev, location = place.value || $("bindSheet").dataset.start || dev.place || "";
+  const data = { "设备编号": dev.code, "资产编号": asset, "设备名称": dev.name || "", "型号": dev.model || "", "位置": location, "补资产编号": "是" };
+  const extraPhotos = { "资产标签照片": bindOpen.photo };
+  try {
+    await putRec(bindOpen.rec ? { ...bindOpen.rec, data, extra: extraPhotos, exported: false } : { type: "bind", data, photo: null, extra: extraPhotos, created: Date.now(), exported: false });
+  } catch (e) { toast("保存失败，请重试：" + (e && e.message ? e.message : e)); return; }
+  const next = bindOpen.scanned && !bindOpen.rec;
+  closeBind(); refreshCount(); renderBind();
+  toast(`已记录 ${asset}`);
+  if (next) setTimeout(() => startScan("bindScanDev"), 400);       // 接着扫下一台
+}
+async function undoBind() {
+  if (!bindOpen || !bindOpen.rec) return;
+  const r = bindOpen.rec;
+  if (!confirm(T(r.exported ? "撤销这条？它已经导出过了，这里撤销只是在手机上删除，电脑里不会跟着撤销。" : "撤销这条？这台设备会回到「还没补」。"))) return;
+  await delRec(r.id); closeBind(); refreshCount(); renderBind();
+}
+async function onDeviceScan(text) {
+  const map = deviceMap();
+  let row = null;
+  for (const k of codeCandidates(text)) { row = map.get(k); if (row) break; }
+  if (!row) {
+    const asAsset = KNOWN.rows.find(r => r.a && codeCandidates(text).includes(codeKey(r.a)));
+    if (navigator.vibrate) navigator.vibrate([250, 100, 250]); beep();
+    toast(asAsset ? `这是资产编号（${asAsset.n || asAsset.d}已经有了），请扫设备条码` : `清单里没有这台设备：${text}`);
+    return;
+  }
+  const { done } = await bindData(), rec = done.get(codeKey(row.d));
+  if (!rec && row.a) { if (navigator.vibrate) navigator.vibrate([250, 100, 250]); beep(); toast(`${row.n || row.d} 已经有资产编号 ${row.a}，不用补`); return; }
+  openBind(row, rec, true);
+}
+(function setupBind() {
+  $("bindScan").onclick = () => startScan("bindScanDev");
+  $("bindScanDev").addEventListener("input", e => { const v = e.target.value; e.target.value = ""; if (v.trim()) onDeviceScan(v); });
+  $("bindQ").addEventListener("input", e => { bindQuery = e.target.value; bindShow = 60; renderBind(); });
+  $("bindTodo").onclick = () => { bindMode = "todo"; bindShow = 60; renderBind(); };
+  $("bindDone").onclick = () => { bindMode = "done"; bindShow = 60; renderBind(); };
+  $("bindGroup").onclick = () => { bindGroup = !bindGroup; bindShow = 60; renderBind(); };
+  $("bindMore").onclick = () => { bindShow += 60; renderBind(); };
+  $("bindList").addEventListener("click", async e => {
+    const b = e.target.closest("[data-bd]"); if (!b) return;
+    const key = codeKey(b.dataset.bd), { done } = await bindData(), row = deviceMap().get(key), rec = done.get(key);
+    openBind(row || { d: b.dataset.bd, n: rec ? rec.data["设备名称"] : "", m: rec ? rec.data["型号"] : "", p: rec ? rec.data["位置"] : "" }, rec, false);
+  });
+  $("bindSheet").addEventListener("click", e => {
+    if (e.target.closest("[data-bdscan]")) startScan(e.target.closest("[data-bdscan]").dataset.bdscan);
+    else if (e.target.closest("#b_shoot")) $("bCam").click();
+  });
+  $("bindSheet").addEventListener("input", e => {
+    if (e.target.id !== "b_asset") return;
+    const scanned = Date.now() - lastScanAt < 1500;
+    e.target.value = e.target.value.replace(/[^A-Za-z0-9-]/g, "").toUpperCase();
+    e.target.closest(".box").classList.toggle("filled", !!e.target.value);
+    if (scanned) { lastScanAt = 0; bindCheck(true); } else bindCheck(false);
+  });
+  $("bCam").addEventListener("change", async e => {
+    const file = e.target.files[0]; e.target.value = ""; if (!file || !bindOpen) return;
+    try { bindPhoto(await shrink(file)); } catch { toast("这张图片读不出来，请重拍"); }
+  });
+  $("bSave").onclick = saveBind;
+  $("bCancel").onclick = closeBind;
+  $("bUndo").onclick = undoBind;
+})();
+
 try { const m = localStorage.getItem("keepMode"); if (m) $("keepMode").value = m; } catch {}
 $("langBtn").onclick = () => {
   snapshotForm();
@@ -2499,6 +2776,7 @@ $("langBtn").onclick = () => {
   applyLang();
   refreshMapLang();
   if (!$("pageList").classList.contains("hidden")) renderList();
+  renderBind(); if (bindOpen) { closeBind(); }
 };
 setRoom(room); renderTypes(); renderForm(); refreshCount(); refreshModelPhotos(); applyLang(); setupMap(); setupPicker(); loadKnown().then(loadAutoDevices);
 if (!window.isSecureContext) $("insecureBar").classList.remove("hidden");
