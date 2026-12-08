@@ -1125,9 +1125,9 @@ let photo = null;              // Blob
 let previewUrl = null;
 const kept = {};               // 上次保存时保留下来的值
 
-function toast(msg) {
+function toast(msg, ms = 2200) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
-  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2200);
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), ms);
 }
 function safe(text) { return String(text).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
@@ -1373,6 +1373,7 @@ Object.assign(VI, {
  "台没有资产编号 · 已补": "máy chưa có mã tài sản · đã gán",
  "还没有设备清单：请联网打开一次手机端（电脑上要先发布）": "Chưa có danh sách thiết bị: hãy mở ứng dụng khi có mạng một lần (máy tính cần phát hành trước)",
  "还没有设备清单": "Chưa có danh sách thiết bị",
+ "还没有设备清单：请联网打开一次手机端（电脑上要先发布），再来扫": "Chưa có danh sách thiết bị: hãy mở ứng dụng khi có mạng một lần (máy tính cần phát hành trước), rồi quét lại",
  "没有找到": "Không tìm thấy",
  "都补完了 🎉": "Đã gán hết 🎉",
  "还没有补过": "Chưa gán máy nào",
@@ -1392,6 +1393,7 @@ PATTERNS.push(
   [/^台（待导出 (\d+)）$/, m => `máy (chờ xuất ${m[1]})`],
   [/^已记录 (.+)$/, m => `Đã ghi ${m[1]}`],
   [/^这个编号不能用：(.+)$/, m => `Mã này không dùng được: ${tr(m[1])}`],
+  [/^清单里没有这台设备：(.+?)（清单共 (\d+) 台(?:，(.+) 更新)?）$/, m => `Không có thiết bị này trong danh sách: ${m[1]} (danh sách ${m[2]} thiết bị${m[3] ? ", cập nhật " + m[3] : ""})`],
   [/^清单里没有这台设备：(.+)$/, m => `Không có thiết bị này trong danh sách: ${m[1]}`],
   [/^(.+) 已经有资产编号 (.+)，不用补$/, m => `${m[1]} đã có mã tài sản ${m[2]}, không cần gán`],
   [/^这是资产编号（(.+)已经有了），请扫设备条码$/, m => `Đây là mã tài sản (${m[1]} đã có), hãy quét mã vạch thiết bị`]
@@ -2593,6 +2595,22 @@ let bindOpen = null;                 // { row, rec, scanned, photo, url }：正�
 let bindMode = "todo", bindGroup = false, bindShow = 60, bindQuery = "";
 const bindFold = s => foldText(s).replace(/sog/g, "s0g");
 const deviceMap = () => { const m = new Map(); for (const r of KNOWN.rows) if (r.d) m.set(codeKey(r.d), r); return m; };
+// 扫到的内容对设备清单：先整段 / 分段精确对（设备条码，其次标签编号）；对不上再忽略符号和大小写（如 *S0G…* 、S0G 71022…）、
+// 清单里的编号出现在扫到的内容里（前后带了别的字）也算；还是对不上就给空，由调用的地方说清楚
+const looseKey = k => codeKey(k).replace(/[^A-Z0-9]/g, "");
+function findDevice(text) {
+  const exact = deviceMap(), tags = new Map();
+  for (const r of KNOWN.rows) { const k = codeKey(r.l); if (r.d && k && !tags.has(k)) tags.set(k, r); }
+  const cands = codeCandidates(text);
+  for (const k of cands) { const r = exact.get(k) || tags.get(k); if (r) return r; }
+  const loose = new Map();
+  for (const r of KNOWN.rows) if (r.d) { const k = looseKey(r.d); if (k && !loose.has(k)) loose.set(k, r); }
+  const keys = [...new Set(cands.map(looseKey).concat(looseKey(text)))].filter(k => k.length >= 4);
+  for (const k of keys) { const r = loose.get(k); if (r) return r; }
+  const whole = looseKey(text), found = [];
+  for (const [k, r] of loose) if (k.length >= 7 && whole.includes(k)) found.push(r);
+  return found.length === 1 ? found[0] : null;
+}
 async function bindData() {
   const recs = (await allRecs()).filter(r => r.type === "bind").sort((a, b) => b.created - a.created);
   const done = new Map(recs.map(r => [codeKey(r.data["设备编号"]), r]));
@@ -2720,17 +2738,18 @@ async function undoBind() {
   await delRec(r.id); closeBind(); refreshCount(); renderBind();
 }
 async function onDeviceScan(text) {
-  const map = deviceMap();
-  let row = null;
-  for (const k of codeCandidates(text)) { row = map.get(k); if (row) break; }
+  const row = findDevice(text);
   if (!row) {
     const asAsset = KNOWN.rows.find(r => r.a && codeCandidates(text).includes(codeKey(r.a)));
     if (navigator.vibrate) navigator.vibrate([250, 100, 250]); beep();
-    toast(asAsset ? `这是资产编号（${asAsset.n || asAsset.d}已经有了），请扫设备条码` : `清单里没有这台设备：${text}`);
+    const size = KNOWN.rows.filter(r => r.d).length;
+    toast(asAsset ? `这是资产编号（${asAsset.n || asAsset.d}已经有了），请扫设备条码`
+      : !size ? "还没有设备清单：请联网打开一次手机端（电脑上要先发布），再来扫"
+      : `清单里没有这台设备：${text}（清单共 ${size} 台${AUTO.at ? "，" + AUTO.at + " 更新" : ""}）`, 6000);
     return;
   }
   const { done } = await bindData(), rec = done.get(codeKey(row.d));
-  if (!rec && row.a) { if (navigator.vibrate) navigator.vibrate([250, 100, 250]); beep(); toast(`${row.n || row.d} 已经有资产编号 ${row.a}，不用补`); return; }
+  if (!rec && row.a) { if (navigator.vibrate) navigator.vibrate([250, 100, 250]); beep(); toast(`${row.n || row.d} 已经有资产编号 ${row.a}，不用补`, 4500); return; }
   openBind(row, rec, true);
 }
 (function setupBind() {
