@@ -1,5 +1,5 @@
 // 首次打开后把页面缓存到手机，之后没网也能用。改了页面就把版本号加一。
-const CACHE = "collector-v85-d32200bd";
+const CACHE = "collector-v85-789a1187";
 // 页面本身必须缓存成功；位置库、地图这些大文件单独缓存，失败了也不影响页面更新（否则新版会装不上、一直停在旧版）
 const FILES = ["./", "index.html", "zxing-reader.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 const BIG = ["zxing_reader.wasm", "locations.js", "marks.js", "makers.js", "devices.js", "maps/v1-2f.webp", "maps/v2-2f.webp", "maps/v2-3f.webp", "maps/v3-2f.webp", "maps/v3-2f-mofang.png"];
