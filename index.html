@@ -243,6 +243,15 @@ input[readonly] { background:var(--line); color:var(--sub); }
 /* ---- 补资产编号 ---- */
 .bdstat { font-size:14px; margin-bottom:10px; } .bdstat b { color:var(--main); font-size:18px; }
 .bdq { margin-top:12px; }
+.chkauto { display:flex; align-items:center; gap:6px; margin:8px 0 0; } .chkauto input { width:auto; height:auto; flex:none; margin:0; }
+.chkcard { margin-top:12px; border:2px solid var(--line); border-radius:12px; padding:12px 14px; background:var(--card); }
+.chkcard .big { font-size:34px; font-weight:800; line-height:1.1; }
+.chkcard .cn { font-size:16px; font-weight:600; margin-top:4px; word-break:break-all; }
+.chkcard .cs { font-size:13px; color:var(--sub); margin-top:2px; word-break:break-all; }
+.chkcard.r-ok { border-color:#2e9e5b; background:#f1faf4; } .chkcard.r-ok .big { color:#1f8a4c; }
+.chkcard.r-photo { border-color:#e0a030; background:#fff8ea; } .chkcard.r-photo .big { color:#b9740c; }
+.chkcard.r-new { border-color:#d64545; background:#fff3f3; } .chkcard.r-new .big { color:#c23030; }
+.chkcard .btn { margin-top:8px; }
 .bdseg { margin-top:10px; }
 .bdseg button { font-size:13px; padding:7px 4px; }
 .bdpic { width:44px; height:44px; flex:none; border-radius:8px; overflow:hidden; background:var(--bg); display:grid; place-items:center; color:var(--ok); font-size:20px; border:1px solid var(--line); }
@@ -310,6 +319,7 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
     <button data-tab="list">已记录</button>
     <button data-tab="bind">补资产编号</button>
     <button data-tab="label">补资产标签</button>
+    <button data-tab="check">标签核对</button>
   </div>
 </div>
 <main id="main">
@@ -367,6 +377,21 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
     <div class="card" id="labelList"></div>
     <button class="btn ghost block hidden" id="labelMore" type="button">显示更多</button>
     <input type="file" id="lCam" accept="image/*" capture="environment" class="hidden">
+  </section>
+  <section id="pageCheck" class="hidden">
+    <div class="card">
+      <div class="bdstat" id="chkStat"></div>
+      <button class="btn block" id="chkScan" type="button">点击扫描</button>
+      <div class="hint">扫资产标签上的资产编号：清单里有、照片也有 → 显示 OK；清单里有、还没照片 → 直接跳到拍照页；清单里没有 → 提示需要新增</div>
+      <label class="hint chkauto"><input type="checkbox" id="chkAuto" checked> 扫完自动接着扫</label>
+      <input id="chkScanIn" class="hidden" autocomplete="off">
+      <div id="chkResult"></div>
+      <input id="chkQ" class="bdq" placeholder="扫不出来：搜名称、型号、资产编号、位置" autocomplete="off">
+      <div class="seg mini bdseg"><button type="button" id="chkTodo" class="on">还没扫</button><button type="button" id="chkOk">OK</button><button type="button" id="chkPhoto">要补照片</button><button type="button" id="chkNew">需新增</button></div>
+    </div>
+    <div class="card" id="chkList"></div>
+    <button class="btn ghost block hidden" id="chkMore" type="button">显示更多</button>
+    <div class="row"><button class="btn danger" id="chkReset" type="button">重新开始核对</button></div>
   </section>
   <section id="pageList" class="hidden">
     <div class="selbar">
@@ -2232,7 +2257,7 @@ function loadAutoDevices() {
         AUTO = { at: d.at || "", rows: d.rows.map(r => ({ a: r[0], d: r[1], s: r[2], l: r[3], n: r[4], m: r[5], p: r[6], g: r[7] })),
           wait: (d.wait || []).map(r => ({ a: r[0], d: r[1], s: r[2], l: r[3], n: r[4], m: r[5], p: r[6] })) };
         devicesLoadedAt = Date.now();
-        rebuildKnown(); paintKnownBar(); renderBind(); renderLabel();
+        rebuildKnown(); paintKnownBar(); renderBind(); renderLabel(); if (typeof renderCheck === "function") renderCheck();
         const cur = document.activeElement; if (cur && cur.dataset && cur.dataset.code && cur.value) checkCodeField(cur, false);
       }
       ok();
@@ -2642,11 +2667,13 @@ $("tabs").addEventListener("click", e => {
   $("pageList").classList.toggle("hidden", tab !== "list");
   $("pageBind").classList.toggle("hidden", tab !== "bind");
   $("pageLabel").classList.toggle("hidden", tab !== "label");
+  $("pageCheck").classList.toggle("hidden", tab !== "check");
   $("save").classList.toggle("hidden", tab !== "new");
   $("clearForm").classList.toggle("hidden", tab !== "new" || !!editingId);
   if (tab === "list") renderList();
   if (tab === "bind") renderBind();
   if (tab === "label") renderLabel();
+  if (tab === "check") renderCheck();
 });
 $("types").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -3036,11 +3063,11 @@ function labelPhoto(blob) {
   $("l_pv").innerHTML = blob ? `<img src="${labelOpen.url}" alt="">` : "未拍照";
   $("l_shoot").textContent = blob ? "重拍" : "拍照";
 }
-function openLabel(row, rec, scanned) {
+function openLabel(row, rec, scanned, from) {
   const d = rec ? rec.data : null;
   const dev = { asset: row.a || (d && d["资产编号"]) || "", code: row.d || (d && d["设备编号"]) || "", name: row.n || (d && d["设备名称"]) || "",
     model: row.m || (d && d["型号"]) || "", place: row.p !== undefined ? row.p : (d ? d["位置"] : "") };
-  labelOpen = { dev, rec: rec || null, scanned: !!scanned, photo: rec ? xget(rec, "资产标签照片") || null : null, url: null };
+  labelOpen = { dev, from: from || "", rec: rec || null, scanned: !!scanned, photo: rec ? xget(rec, "资产标签照片") || null : null, url: null };
   $("labelSheetBody").innerHTML =
     `<div class="bdcard"><div class="bdname" data-raw>${safe(dev.name || dev.code)}</div><div class="bdsub" data-raw>${safe([dev.model, dev.place].filter(Boolean).join(" · ") || "—")}</div>` +
     `<div class="lbasset" data-raw>${safe((lang === "vi" ? "Mã TS " : "资产 ") + dev.asset)}</div></div>` +
@@ -3063,10 +3090,11 @@ async function saveLabel() {
   try {
     await putRec(labelOpen.rec ? { ...labelOpen.rec, data, extra, exported: false } : { type: "label", data, photo: null, extra, created: Date.now(), exported: false });
   } catch (e) { toast("保存失败，请重试：" + (e && e.message ? e.message : e)); return; }
-  const next = labelOpen.scanned && !labelOpen.rec;
+  const next = labelOpen.scanned && !labelOpen.rec, from = labelOpen.from;
   closeLabel(); refreshCount(); renderLabel();
+  if (from === "check") { chkMark(dev, "ok", "已补拍照片"); renderCheck(); }
   toast(`已记录 ${dev.asset}`);
-  if (next) setTimeout(() => startScan("labelScanIn"), 400);        // 接着扫下一台
+  if (next) setTimeout(() => startScan(from === "check" ? "chkScanIn" : "labelScanIn"), 400);        // 接着扫下一台
 }
 async function undoLabel() {
   if (!labelOpen || !labelOpen.rec) return;
@@ -3110,6 +3138,163 @@ async function onLabelScan(text) {
   $("lUndo").onclick = undoLabel;
 })();
 
+Object.assign(VI, {
+ "标签核对": "Đối chiếu tem",
+ "要补照片": "Cần bổ sung ảnh",
+ "需新增": "Cần thêm mới",
+ "还没扫": "Chưa quét",
+ "扫完自动接着扫": "Quét xong tự động quét tiếp",
+ "扫资产标签上的资产编号：清单里有、照片也有 → 显示 OK；清单里有、还没照片 → 直接跳到拍照页；清单里没有 → 提示需要新增": "Quét mã tài sản trên tem: có trong danh sách và có ảnh → OK; có trong danh sách nhưng chưa có ảnh → chuyển thẳng sang trang chụp; không có trong danh sách → báo cần thêm mới",
+ "清单共": "Danh sách có",
+ "台有资产编号 · 还没扫": "máy có mã tài sản · chưa quét",
+ "台 · OK": "máy · OK",
+ "· 要补照片": "· cần bổ sung ảnh",
+ "· 需新增": "· cần thêm mới",
+ "清单里的都扫完了 🎉": "Đã quét hết danh sách 🎉",
+ "这里还没有": "Chưa có mục nào",
+ "清单里有，照片也有": "Có trong danh sách, ảnh cũng có",
+ "清单里有这个资产编号，但还没有资产标签照片：请补拍": "Mã tài sản này có trong danh sách nhưng chưa có ảnh tem tài sản: hãy chụp bổ sung",
+ "系统里没有这个资产编号：需要新增设置": "Hệ thống chưa có mã tài sản này: cần thêm mới",
+ "已补拍照片（已导出）": "Đã chụp bổ sung (đã xuất)",
+ "已补拍照片（待导出）": "Đã chụp bổ sung (chờ xuất)",
+ "已补拍照片": "Đã chụp bổ sung",
+ "已经采集了，等电脑审核后进系统": "Đã thu thập, chờ máy tính duyệt rồi vào hệ thống",
+ "还没有资产标签照片": "Chưa có ảnh tem tài sản",
+ "缺照片": "Thiếu ảnh",
+ "需要新增": "Cần thêm mới",
+ "去新增设备": "Đi thêm thiết bị mới",
+ "重新开始核对": "Bắt đầu đối chiếu lại",
+ "已带入资产编号，补上设备名称、型号、位置，拍照后保存": "Đã điền mã tài sản, hãy bổ sung tên, model, vị trí, chụp ảnh rồi lưu",
+ "重新开始核对？已核对的结果清零（补拍的照片记录不受影响）。": "Bắt đầu đối chiếu lại? Kết quả đã đối chiếu sẽ bị xóa (bản ghi ảnh đã chụp không bị ảnh hưởng).",
+ "这是设备条码，请扫资产标签上的资产编号": "Đây là mã vạch thiết bị, hãy quét mã tài sản trên tem tài sản",
+});
+
+// ---- 标签核对：拿手上的资产标签对着软件里的设备清单（devices.js）复盘 ----
+// 扫资产标签上的资产编号：清单里有、电脑里也有标签照片 → OK；清单里有、没有照片 → 提示并直接跳到拍照页（拍好存成一条「补资产标签」记录）；
+// 清单里没有这个资产编号 → 提示需要新增设置（可一键带着资产编号去新增设备）。核对结果只记在这台手机里（用来看进度，「重新开始核对」清零），不上传。
+const CHK_KEY = "chkLog";
+let chkMode = "todo", chkShow = 60, chkQuery = "", chkLast = null;
+const chkLoad = () => { try { return JSON.parse(localStorage.getItem(CHK_KEY) || "{}") || {}; } catch { return {}; } };
+const chkSave = log => { try { localStorage.setItem(CHK_KEY, JSON.stringify(log)); } catch {} };
+function chkMark(dev, res, note) {
+  const log = chkLoad(), key = assetKey(dev.asset) || codeKey(dev.asset);
+  log[key] = { res, asset: dev.asset, name: dev.name || dev.code || "", model: dev.model || "", place: dev.place || "", note: note || "", t: Date.now() };
+  chkSave(log);
+  if (chkLast && chkLast.key === key) chkLast = { ...chkLast, res, note };
+}
+function chkCard() {
+  const c = chkLast; if (!c) return "";
+  const head = { ok: "OK ✓", photo: "缺照片", new: "需要新增" }[c.res];
+  const msg = c.res === "ok" ? (c.note || "清单里有，照片也有")
+    : c.res === "photo" ? "清单里有这个资产编号，但还没有资产标签照片：请补拍"
+    : (c.note || "系统里没有这个资产编号：需要新增设置");
+  const dev = c.dev || {};
+  return `<div class="chkcard r-${c.res}"><div class="big">${head}</div>` +
+    (c.res === "new" ? `<div class="cn code" data-raw>${safe(c.asset)}</div>` : `<div class="cn" data-raw>${safe(dev.name || dev.code || c.asset)}</div><div class="cs" data-raw>${safe([dev.model, dev.place].filter(Boolean).join(" · ") || "—")}</div><div class="cs" data-raw>${safe((lang === "vi" ? "Mã TS " : "资产 ") + c.asset)}</div>`) +
+    `<div class="cs">${msg}</div>` +
+    (c.res === "photo" ? `<button class="btn block" id="chkShoot" type="button">拍照</button>` : "") +
+    (c.res === "new" ? `<button class="btn block" id="chkAdd" type="button">去新增设备</button>` : "") + `</div>`;
+}
+function renderCheck() {
+  if ($("pageCheck").classList.contains("hidden")) return;
+  const log = chkLoad(), entries = Object.values(log);
+  const list = KNOWN.rows.filter(r => r.a);
+  const cnt = res => entries.filter(e => e.res === res).length;
+  const scanned = new Set(Object.keys(log));
+  const todo = list.filter(r => !scanned.has(assetKey(r.a)));
+  $("chkStat").innerHTML = list.length
+    ? `清单共 <b>${list.length}</b> 台有资产编号 · 还没扫 <b>${todo.length}</b> 台 · OK <b>${cnt("ok")}</b> · 要补照片 <b>${cnt("photo")}</b> · 需新增 <b>${cnt("new")}</b>`
+    : "还没有设备清单：请联网打开一次手机端（电脑上要先发布）";
+  for (const [id, m] of [["chkTodo", "todo"], ["chkOk", "ok"], ["chkPhoto", "photo"], ["chkNew", "new"]]) $(id).classList.toggle("on", chkMode === m);
+  $("chkResult").innerHTML = chkCard();
+  const words = bindWords(chkQuery), match = (...v) => { const k = bindFold(v.join(" ")); return words.every(w => k.includes(w)); };
+  let rows;
+  if (chkMode === "todo") rows = todo.filter(r => match(r.n, r.m, r.a, r.d, r.p)).map(r => ({ asset: r.a, name: r.n || r.d, model: r.m, place: r.p, mark: "" }));
+  else rows = entries.filter(e => e.res === chkMode && match(e.name, e.model, e.asset, e.place)).sort((a, b) => b.t - a.t)
+    .map(e => ({ asset: e.asset, name: e.name, model: e.model, place: e.place, mark: e.res, note: e.note }));
+  $("chkList").innerHTML = rows.length ? rows.slice(0, chkShow).map(r => {
+    const pic = `<div class="bdpic${r.mark === "ok" ? " ok" : ""}"><div class="ph">${{ ok: "✓", photo: "📷", new: "＋" }[r.mark] || ""}</div></div>`;
+    return `<div class="item" data-chk="${safe(r.asset)}" data-res="${r.mark}">${pic}<div class="t"><div class="n"><span data-raw>${safe(r.name || r.asset)}</span></div>` +
+      `<div class="s code" data-raw>${safe((lang === "vi" ? "Mã TS " : "资产 ") + r.asset)}</div>` +
+      `<div class="s" data-raw>${safe([r.model, r.place].filter(Boolean).join(" · "))}</div>${r.note ? `<div class="s">${r.note}</div>` : ""}</div></div>`;
+  }).join("") : `<div class="empty">${!list.length ? "还没有设备清单" : words.length ? "没有找到" : chkMode === "todo" ? "清单里的都扫完了 🎉" : "这里还没有"}</div>`;
+  $("chkMore").classList.toggle("hidden", rows.length <= chkShow);
+}
+async function onCheckScan(text) {
+  text = String(text || "").trim(); if (!text) return;
+  const row = findByAsset(text);
+  const bad = () => { if (navigator.vibrate) navigator.vibrate([250, 100, 250]); beep(); };
+  if (!row) {
+    bad();
+    if (!KNOWN.rows.some(r => r.d)) { toast("还没有设备清单：请联网打开一次手机端（电脑上要先发布），再来扫", 5000); return; }
+    if (findDevice(text)) { toast("这是设备条码，请扫资产标签上的资产编号", 5000); return; }
+    const k = codeKey(text), waiting = KNOWN.map.get(k), mine = LOCAL.get(k);
+    if ((waiting && waiting.wait) || (mine && mine.length)) {           // 已经采集了、还没进电脑的设备：不算「系统里没有」
+      const dev = waiting ? waiting.row : {};
+      const rec = { asset: text, name: dev.n || (mine && mine[0] && mine[0].name) || "", model: dev.m || "", place: dev.p || (mine && mine[0] && mine[0].place) || "" };
+      const note = "已经采集了，等电脑审核后进系统";
+      chkLast = { res: "ok", key: assetKey(text) || k, asset: text, dev: rec, note };
+      chkMark(rec, "ok", note);
+      renderCheck(); if ($("chkAuto").checked) setTimeout(() => startScan("chkScanIn"), 1500);
+      return;
+    }
+    const dev = { asset: text };
+    chkLast = { res: "new", key: assetKey(text) || k, asset: text, dev };
+    chkMark(dev, "new", "系统里没有这个资产编号：需要新增设置");
+    renderCheck();
+    return;
+  }
+  const { done } = await labelData(), rec = done.get(assetKey(row.a));
+  const dev = { asset: row.a, code: row.d, name: row.n, model: row.m, place: row.p };
+  const key = assetKey(row.a);
+  if (rec || row.g !== "1") {
+    const note = rec ? (rec.exported ? "已补拍照片（已导出）" : "已补拍照片（待导出）") : "";
+    chkLast = { res: "ok", key, asset: row.a, dev, note };
+    chkMark(dev, "ok", note);
+    renderCheck();
+    if (navigator.vibrate) navigator.vibrate(60);
+    if ($("chkAuto").checked) setTimeout(() => startScan("chkScanIn"), 1500);
+    return;
+  }
+  bad();
+  chkLast = { res: "photo", key, asset: row.a, dev, row };
+  chkMark(dev, "photo", "还没有资产标签照片");
+  renderCheck();
+  openLabel(row, null, true, "check");                              // 直接跳到拍照页，拍完保存后接着扫下一台
+}
+function chkNewDevice(asset) {
+  if (editingId) leaveEdit();
+  clearKept(); type = "equipment"; extra = {};
+  kept["equipment资产编号"] = asset;
+  document.querySelector('#tabs [data-tab="new"]').click();
+  renderTypes(); renderForm();
+  $("main").scrollTo({ top: 0 });
+  toast("已带入资产编号，补上设备名称、型号、位置，拍照后保存");
+}
+(function setupCheck() {
+  try { $("chkAuto").checked = localStorage.getItem("chkAuto") !== "0"; } catch {}
+  $("chkAuto").onchange = () => { try { localStorage.setItem("chkAuto", $("chkAuto").checked ? "1" : "0"); } catch {} };
+  $("chkScan").onclick = () => startScan("chkScanIn");
+  $("chkScanIn").addEventListener("input", e => { const v = e.target.value; e.target.value = ""; if (v.trim()) onCheckScan(v); });
+  $("chkQ").addEventListener("input", e => { chkQuery = e.target.value; chkShow = 60; renderCheck(); });
+  for (const [id, m] of [["chkTodo", "todo"], ["chkOk", "ok"], ["chkPhoto", "photo"], ["chkNew", "new"]]) $(id).onclick = () => { chkMode = m; chkShow = 60; renderCheck(); };
+  $("chkMore").onclick = () => { chkShow += 60; renderCheck(); };
+  $("chkReset").onclick = () => {
+    if (!Object.keys(chkLoad()).length) return;
+    if (!confirm(T("重新开始核对？已核对的结果清零（补拍的照片记录不受影响）。"))) return;
+    chkSave({}); chkLast = null; renderCheck();
+  };
+  $("pageCheck").addEventListener("click", e => {
+    if (e.target.closest("#chkShoot") && chkLast && chkLast.row) { openLabel(chkLast.row, null, true, "check"); return; }
+    if (e.target.closest("#chkAdd") && chkLast) { chkNewDevice(chkLast.asset); return; }
+    const it = e.target.closest("[data-chk]"); if (!it) return;
+    const res = it.dataset.res, asset = it.dataset.chk;
+    if (res === "new") { chkNewDevice(asset); return; }
+    const row = KNOWN.rows.find(r => r.a && assetKey(r.a) === assetKey(asset));
+    if (row && row.g === "1") labelData().then(({ done }) => { if (!done.has(assetKey(asset))) openLabel(row, null, false, "check"); });
+  });
+})();
+
 try { const m = localStorage.getItem("keepMode"); if (m) $("keepMode").value = m; } catch {}
 $("langBtn").onclick = () => {
   snapshotForm();
@@ -3122,6 +3307,7 @@ $("langBtn").onclick = () => {
   if (!$("pageList").classList.contains("hidden")) renderList();
   renderBind(); if (bindOpen) { closeBind(); }
   renderLabel(); if (labelOpen) { closeLabel(); }
+  renderCheck();
 };
 setRoom(room); renderTypes(); renderForm(); refreshCount(); refreshModelPhotos(); applyLang(); setupMap(); setupPicker(); loadKnown().then(loadAutoDevices);
 if (!window.isSecureContext) $("insecureBar").classList.remove("hidden");
