@@ -311,22 +311,65 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
 .bar { position:static; flex:none; border-top:1px solid var(--line); border-bottom:0; padding:6px 10px calc(6px + env(safe-area-inset-bottom)); width:100%; max-width:640px; margin:0 auto; }
 .bar #save { flex:1.6; }
 .toast { top:calc(104px + env(safe-area-inset-top)); }
+/* ---- 三级菜单：首页 → 设备管理 / 物品管理 → 各功能 ---- */
+.crumb { display:flex; align-items:center; gap:10px; margin:6px 10px 0; }
+.crumb button { border:1px solid var(--line); background:var(--card); color:var(--main); border-radius:8px; padding:4px 12px; font-size:14px; }
+.crumb b { font-size:15px; }
+.top #tabs button { font-size:13px; padding:8px 2px; line-height:1.25; }
+.statSeg { margin-bottom:10px; }
+.statSeg button { padding:7px 4px; font-size:14px; }
+.homebtns { display:flex; flex-direction:column; gap:14px; padding-top:8px; }
+.homebig { display:block; width:100%; text-align:left; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:14px; padding:20px 18px; }
+.homebig:active { background:var(--bg); }
+.homebig b { display:block; font-size:22px; color:var(--main); }
+.homebig small { display:block; margin-top:6px; color:var(--sub); font-size:13px; line-height:1.6; }
+.homebig .hb { display:block; margin-top:8px; font-size:13px; color:#b54708; font-weight:600; }
+.mvst { display:inline-block; font-size:12px; line-height:1.5; padding:0 8px; border-radius:10px; border:1px solid var(--line); white-space:nowrap; }
+.mvst.new { color:var(--main); border-color:var(--main); } .mvst.sent { color:var(--sub); }
+.mvst.wait { color:#b54708; border-color:#b54708; } .mvst.done { color:var(--ok); border-color:var(--ok); } .mvst.no { color:var(--danger); border-color:var(--danger); }
+.mvline { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--line); }
+.mvline:last-child { border-bottom:0; }
+.mvline .t { flex:1; min-width:0; line-height:1.35; }
+.mvline .t .n { font-size:14px; } .mvline .t .s { font-size:12px; color:var(--sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mvline .t .w { font-size:12px; color:#b54708; }
+.mvline .x { flex:none; border:0; background:none; color:var(--danger); font-size:22px; padding:2px 8px; }
+.mvline .add { flex:none; border:1px solid var(--main); background:none; color:var(--main); border-radius:8px; padding:4px 12px; font-size:14px; }
+.mvhit { padding:8px 0; border-bottom:1px solid var(--line); }
+.mvhit:last-child { border-bottom:0; }
+.mvreq { padding:10px 0; border-bottom:1px solid var(--line); }
+.mvreq:last-child { border-bottom:0; }
+.mvreq .h { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.mvreq .s { font-size:12px; color:var(--sub); margin-top:3px; word-break:break-all; }
+.mvreq .r { display:flex; gap:8px; margin-top:6px; }
+.mvreq .r button { border:1px solid var(--line); background:none; color:var(--main); border-radius:8px; padding:3px 12px; font-size:13px; }
+.mvreq .r button.d { color:var(--danger); }
 </style>
 </head>
 <body>
 <div class="top"><header><div class="hl"><h1>物品采集</h1><button id="updBtn" type="button">检查更新</button></div><div class="hr"><span id="count"></span><button id="langBtn" type="button">Tiếng Việt</button></div></header>
-  <div class="seg" id="tabs">
-    <button data-tab="new" class="on"><span id="roomLabel">记录</span></button>
-    <button data-tab="list">已记录</button>
+  <div class="crumb hidden" id="crumb"><button id="homeBtn" type="button">‹ 首页</button><b id="crumbTitle"></b></div>
+  <div class="seg hidden" id="tabs">
+    <button data-tab="new" class="on"><span id="roomLabel">设备统计</span></button>
+    <button data-tab="list" class="hidden">已记录</button>
     <button data-tab="bind">补资产编号</button>
     <button data-tab="label">补资产标签</button>
     <button data-tab="check">标签核对</button>
+    <button data-tab="mv" class="hidden">设备位置变更</button>
+    <button data-tab="imv" class="hidden">物品位置变更</button>
   </div>
 </div>
 <main id="main">
+  <section id="pageHome">
+    <div class="homebtns">
+      <button class="homebig" type="button" data-group="dev"><b>设备管理</b><small>设备统计 · 补资产编号 · 补资产标签 · 标签核对 · 设备位置变更</small><span class="hb hidden" id="hbDev"></span></button>
+      <button class="homebig" type="button" data-group="item"><b>物品管理</b><small>物品统计 · 物品位置变更</small><span class="hb hidden" id="hbItem"></span></button>
+    </div>
+  </section>
+
 <div class="editbar hidden" id="insecureBar" style="margin-bottom:12px"><span>⚠️ 当前网址不是 https，拍照扫码和「分享/保存」可能用不了；请用 https 网址打开（比如部署到 Netlify 后给你的网址），或改用蓝牙扫码枪+手动输入</span></div>
 
-  <section id="pageNew">
+  <section id="pageNew" class="hidden">
+    <div class="seg mini statSeg"><button type="button" data-st="new" class="on">记录</button><button type="button" data-st="list">已记录</button></div>
     <div class="editbar hidden" id="editBar"><span>正在修改：<b id="editName" data-raw></b></span><button class="btn ghost" id="editCancel" type="button">取消</button></div>
     <div class="knownbar" id="knownBar"></div>
     <input type="file" id="knownFile" accept=".csv,.tsv,.txt,.json,text/plain,text/csv,application/json" class="hidden">
@@ -395,6 +438,7 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
     <div class="row"><button class="btn" id="chkExport" type="button">导出核对结果</button><button class="btn danger" id="chkReset" type="button">重新开始核对</button></div>
   </section>
   <section id="pageList" class="hidden">
+    <div class="seg mini statSeg"><button type="button" data-st="new">记录</button><button type="button" data-st="list" class="on">已记录</button></div>
     <div class="selbar">
       <button class="btn ghost" id="selAll" type="button">全选</button>
       <span id="selInfo">不选则只导出「待导出」的；勾选后可重复导出已导出的</span>
@@ -405,8 +449,10 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
     </div>
   </section>
 
+  <section id="pageMove" class="hidden"></section>
+  <section id="pageIMove" class="hidden"></section>
 </main>
-<div class="bar">
+<div class="bar hidden" id="bar">
   <button class="btn" id="save" type="button">保存，录下一个</button>
   <button class="btn ghost" id="clearForm" type="button">清空</button>
   <button class="btn ghost" id="export" type="button">导出文件</button>
@@ -1184,9 +1230,12 @@ const $ = id => document.getElementById(id);
 // 录入页只录设备和物品（端子 / 治具 / 模房已经不在手机端录了；手机里以前录的端子 / 治具记录仍能看、能导出）
 const TYPE_ORDER = ["equipment", "item"];
 let room = "other";
+let group = "";                  // 首页 = ""；设备管理 = "dev"；物品管理 = "item"
+const GROUPS = { dev: { zh: "设备管理", tabs: ["new", "list", "bind", "label", "check", "mv"], types: ["equipment"] }, item: { zh: "物品管理", tabs: ["new", "list", "imv"], types: ["item"] } };
+let MOVE_STATE = new Map();       // 提交编号 → [P 待审批 / A 已通过 / R 已退回, 说明]（电脑发布的 devices.js 里带）
 let type = "equipment";
 function setRoom(r) { room = "other"; }                                                 // 不再分房间，保留这个函数只是让原来的调用不出错
-const roomTypes = () => TYPE_ORDER;
+const roomTypes = () => (typeof group === "string" && GROUPS[group] ? GROUPS[group].types : TYPE_ORDER);
 const roomOf = () => "other";
 let photo = null;              // Blob
 let previewUrl = null;
@@ -1569,6 +1618,7 @@ function applyLang() {
 
 // ---- 表单 -----------------------------------------------------------------------------
 function renderTypes() {
+  $("types").classList.toggle("hidden", roomTypes().length < 2);
   $("types").innerHTML = roomTypes().map(k => `<button data-type="${k}" class="${k === type ? "on" : ""}">${TYPES[k].label}</button>`).join("");
 }
 // 短字段（下拉、数字、日期、型号等）两个并排一行，其余占满一行
@@ -1608,7 +1658,7 @@ const partList = v => String(v || "").split(/[\s,，;；、]+/).map(partClean).f
 const partRow = v => { const id = "pt_" + (++partSeq); return `<div class="fl"><div class="box"><input id="${id}" class="partin" value="${safe(v)}" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off"><label for="${id}">适用产品料号</label></div><button type="button" class="scanbtn" data-scan="${id}">扫码</button><button type="button" class="scanbtn" data-delpart>－</button></div>`; };
 const readParts = () => [...new Set([...document.querySelectorAll("#fields .partin")].map(i => partClean(i.value).toUpperCase()).filter(Boolean))];
 function syncFilled() {
-  for (const box of document.querySelectorAll("#fields .fl .box, #bindSheet .fl .box")) {
+  for (const box of document.querySelectorAll("#fields .fl .box, #bindSheet .fl .box, #pageMove .fl .box, #pageIMove .fl .box")) {
     const c = box.querySelector("input,select,textarea");
     box.classList.toggle("filled", !!(c && c.value));
   }
@@ -2138,7 +2188,7 @@ function updateSel() {
 }
 async function renderList() {
   urls.splice(0).forEach(u => URL.revokeObjectURL(u));
-  const recs = (await allRecs()).sort((a, b) => b.created - a.created);
+  const recs = (await allRecs()).filter(r => !group || recGroup(r.type) === group).sort((a, b) => b.created - a.created);
   listIds = recs.map(r => r.id);
   for (const id of [...sel]) if (!listIds.includes(id)) sel.delete(id);
   setTimeout(updateSel, 0);
@@ -2249,6 +2299,7 @@ function rebuildKnown() {
 // devices.js：由电脑端生成：window.DEVICES = { at: "时间", rows: [[资产编号, 设备编号, 出厂编号, 标签编号, 名称, 型号, 位置, 缺标签照片（"1" = 有资产编号但电脑里没有资产标签照片）], …] }
 let devicesLoadedAt = 0;
 function loadAutoDevices() {
+  loadItems();
   return new Promise(ok => {
     document.querySelectorAll("script[data-devices]").forEach(x => x.remove());
     const el = document.createElement("script");
@@ -2260,8 +2311,10 @@ function loadAutoDevices() {
         AUTO = { at: d.at || "", rows: d.rows.map(r => ({ a: r[0], d: r[1], s: r[2], l: r[3], n: r[4], m: r[5], p: r[6], g: r[7] })),
           wait: (d.wait || []).map(r => ({ a: r[0], d: r[1], s: r[2], l: r[3], n: r[4], m: r[5], p: r[6] })) };
         devicesLoadedAt = Date.now();
+        MOVE_STATE = new Map((d.moves || []).map(m => [m[0], [m[1], m[2] || ""]]));
         rebuildKnown(); paintKnownBar(); renderBind(); renderLabel(); if (typeof renderCheck === "function") renderCheck();
         const cur = document.activeElement; if (cur && cur.dataset && cur.dataset.code && cur.value) checkCodeField(cur, false);
+        if (typeof renderMove === "function") { renderMove("dm"); renderMove("im"); paintHome(); }
       }
       ok();
     };
@@ -2623,6 +2676,16 @@ function inboxProblem(status) {
   if (status === 413 || status === 422) return "这批文件太大，传不上去：先在列表里选一部分记录再导出";
   return `上传没成功（${status}），稍后再试`;
 }
+async function inboxPutZip(inbox, blob) {
+  const body = { message: "手机上传", content: await blobBase64(blob) };
+  let res = null;
+  for (let i = 0; i < 3; i++) {                                    // 文件名里带随机数；万一重名（422 且已存在）就换一个再试
+    const name = `phone_${stamp()}_${Math.random().toString(36).slice(2, 6)}.zip`;
+    res = await inboxFetch(inbox, "PUT", "/contents/inbox/" + name, body);
+    if (res.status !== 422) break;
+  }
+  return res;
+}
 async function uploadNow() {
   const inbox = loadInbox();
   if (!inbox) { connectScan(); return; }
@@ -2630,13 +2693,7 @@ async function uploadNow() {
   const btn = $("doUpload");
   btn.disabled = true; btn.textContent = "上传中，请不要关闭页面…";
   try {
-    const body = { message: "手机上传", content: await blobBase64(pending.blob) };
-    let res = null;
-    for (let i = 0; i < 3; i++) {                                  // 文件名里带随机数；万一重名（422 且已存在）就换一个再试
-      const name = `phone_${stamp()}_${Math.random().toString(36).slice(2, 6)}.zip`;
-      res = await inboxFetch(inbox, "PUT", "/contents/inbox/" + name, body);
-      if (res.status !== 422) break;
-    }
+    const res = await inboxPutZip(inbox, pending.blob);
     if (res.status === 200 || res.status === 201) { btn.disabled = false; paintUpload(); finish("已上传，电脑几分钟内收到"); return; }
     toast(inboxProblem(res.status), 6000);
   } catch { toast("没有网络，连上网再点一次（记录还在手机里，没丢）", 5000); }
@@ -2662,6 +2719,7 @@ $("doPaste").onclick = () => { const v = prompt(T("把电脑上「手机连接�
 $("doUpload").onclick = () => uploadNow();
 async function finish(how) {
   const p = pending; closeSheet();
+  if (p.moveUids) { markMovesSent(p.moveUids); toast(`${how}：${p.moveUids.length} 份位置变更`); return; }
   sel.clear();
   await markExported(p.pkg.ids);
   updateSel();
@@ -2695,12 +2753,20 @@ $("tabs").addEventListener("click", e => {
   $("pageBind").classList.toggle("hidden", tab !== "bind");
   $("pageLabel").classList.toggle("hidden", tab !== "label");
   $("pageCheck").classList.toggle("hidden", tab !== "check");
+  $("pageMove").classList.toggle("hidden", tab !== "mv");
+  $("pageIMove").classList.toggle("hidden", tab !== "imv");
+  $("bar").classList.toggle("hidden", !group || tab === "mv" || tab === "imv");
+  $("tabs").querySelector('[data-tab="new"]').classList.toggle("on", tab === "new" || tab === "list");     // 统计 = 记录 + 已记录
+  for (const x of document.querySelectorAll(".statSeg button")) x.classList.toggle("on", x.dataset.st === tab);
+  if (group) try { localStorage.setItem("navLast", group + ":" + tab); } catch {}
   $("save").classList.toggle("hidden", tab !== "new");
   $("clearForm").classList.toggle("hidden", tab !== "new" || !!editingId);
   if (tab === "list") renderList();
   if (tab === "bind") renderBind();
   if (tab === "label") renderLabel();
   if (tab === "check") renderCheck();
+  if (tab === "mv") renderMove("dm");
+  if (tab === "imv") renderMove("im");
 });
 $("types").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -3368,6 +3434,297 @@ function chkNewDevice(asset, code) {
   });
 })();
 
+// ---- 三级菜单（首页 → 设备管理 / 物品管理 → 各功能）+ 位置变更 --------------------------------------------
+// 位置变更：手机上扫码 / 搜索选好设备（或物品的库位）→ 逐级选新位置 → 提交；上传到电脑后由电脑上的人审批，
+// 通过了才真的改。审批结果（待审批 / 已通过 / 已退回+原因）电脑会随清单一起发布，手机里看得到。
+const recGroup = t => (t === "item" || t === "card" || t === "terminal") ? "item" : "dev";
+function showGroup(g, tab) {
+  snapshotForm();
+  group = g in GROUPS ? g : "";
+  const home = !group;
+  $("pageHome").classList.toggle("hidden", !home);
+  $("crumb").classList.toggle("hidden", home);
+  $("tabs").classList.toggle("hidden", home);
+  if (home) {
+    for (const id of ["pageNew", "pageList", "pageBind", "pageLabel", "pageCheck", "pageMove", "pageIMove", "bar"]) $(id).classList.add("hidden");
+    try { localStorage.setItem("navLast", ""); } catch {}
+    paintHome(); $("main").scrollTo({ top: 0 });
+    return;
+  }
+  const G = GROUPS[group];
+  $("crumbTitle").textContent = G.zh;
+  for (const b of $("tabs").children) b.classList.toggle("hidden", !G.tabs.includes(b.dataset.tab) || b.dataset.tab === "list");     // 已记录在「统计」页里，不单列
+  $("roomLabel").textContent = group === "dev" ? "设备统计" : "物品统计";
+  const was = type;
+  if (!G.types.includes(type)) type = G.types[0];
+  if (editingId) leaveEdit();
+  if (was !== type) extra = {};
+  renderTypes(); if (was !== type) renderForm();
+  const want = tab && (G.tabs.includes(tab) || tab === "list") ? tab : "new";
+  document.querySelector(`#tabs [data-tab="${want}"]`).click();
+  $("main").scrollTo({ top: 0 });
+}
+$("homeBtn").onclick = () => showGroup("");
+$("pageHome").addEventListener("click", e => { const b = e.target.closest("[data-group]"); if (b) showGroup(b.dataset.group); });
+document.addEventListener("click", e => {                                          // 统计页里的「记录 / 已记录」
+  const b = e.target.closest(".statSeg button"); if (!b) return;
+  document.querySelector(`#tabs [data-tab="${b.dataset.st}"]`).click();
+});
+
+// ---- 位置变更：数据 ----
+const MV_KEY = "moveReqs", MV_DRAFT = "moveDraft";
+const KINDS = { dm: { kind: "设备", g: "dev" }, im: { kind: "物品", g: "item" } };
+const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "") ?? d; } catch { return d; } };
+const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { toast("这个浏览器不让保存，位置变更没存下来"); return false; } };
+const loadMoves = () => jget(MV_KEY, []);
+const MV_KEEP_MS = 60 * 86400000;
+function saveMoves(list) { jset(MV_KEY, list.filter(r => !r.sent || Date.now() - r.t < MV_KEEP_MS)); }
+const drafts = Object.assign({ dm: [], im: [] }, jget(MV_DRAFT, {}));
+const saveDrafts = () => jset(MV_DRAFT, drafts);
+const lineKey = (p, l) => p === "dm" ? l.code : [l.code, l.wh, l.from].join("|");
+const whName = w => w === "SPARE" ? "仓库存货" : "货架";
+const fmtWhen = ms => { const d = new Date(ms || Date.now()), z = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+function moveStatus(r) {
+  const s = MOVE_STATE.get(r.uid);
+  if (s) return s[0] === "A" ? ["done", "已通过", s[1]] : s[0] === "R" ? ["no", "已退回", s[1]] : ["wait", "待审批", ""];
+  return r.sent ? ["sent", "已上传，等电脑收取", ""] : ["new", "还没上传", ""];
+}
+// 已经在排队的（没上传 / 待审批）：同一台设备（或同一个库位的物品）再提交时提醒
+function pendingKeys(p) {
+  const keys = new Set();
+  for (const r of loadMoves()) {
+    if (r.kind !== KINDS[p].kind) continue;
+    const st = moveStatus(r)[0];
+    if (st === "done" || st === "no") continue;
+    for (const l of r.lines) keys.add(lineKey(p, l));
+  }
+  return keys;
+}
+// 物品清单（电脑发布的 items.js）：[编号, 名称, 规格, [[M 货架 / S 仓库存货, 库位, 数量], …]]
+let ITEMS_DATA = { at: "", rows: [] };
+function loadItems() {
+  document.querySelectorAll("script[data-items]").forEach(x => x.remove());
+  const el = document.createElement("script");
+  el.dataset.items = "1";
+  el.src = "items.js?t=" + Date.now();
+  el.onload = () => {
+    const d = window.ITEMS;
+    if (d && Array.isArray(d.rows)) {
+      ITEMS_DATA = { at: d.at || "", rows: d.rows.map(r => ({ c: String(r[0]), n: r[1], s: r[2], l: (r[3] || []).map(x => ({ w: x[0] === "S" ? "SPARE" : "MAIN", p: x[1], q: x[2] })) })) };
+      renderMove("im");
+    }
+  };
+  document.head.appendChild(el);
+}
+
+// ---- 位置变更：页面 ----
+function moveHtml(p) {
+  const dev = p === "dm";
+  return `<div class="card">
+    <div class="bdstat" id="${p}Stat"></div>
+    <button class="btn block" id="${p}Scan" type="button">点击扫描</button>
+    <div class="hint">${dev ? "扫资产编号或设备条码都行，一台一台加进下面的清单；也可以搜索" : "扫物品编号，选要搬的库位（一个库位里的这种物品整个搬走）；也可以搜索"}</div>
+    <label class="hint chkauto"><input type="checkbox" id="${p}Auto" checked> 扫完自动接着扫</label>
+    <input id="${p}ScanIn" class="hidden" autocomplete="off">
+    <input id="${p}Q" class="bdq" placeholder="${dev ? "扫不出来：搜名称、型号、编号、位置" : "扫不出来：搜物品名称、规格、编号"}" autocomplete="off">
+    <div id="${p}Hits"></div>
+  </div>
+  <div class="card">
+    <div class="bdstat" id="${p}Count"></div>
+    <div id="${p}Lines"></div>
+    <div class="f" style="margin-top:10px">${placeHtml({ k: "新位置", place: "shelf", req: true }, { lib: "" }, p)}</div>
+    <div class="hint">${dev ? "清单里的设备都改到这个位置" : "清单里的库位都整个搬到这个位置（新位置已有同一种物品的话，数量并到一起）"}。只能逐级选，选到最下一级。</div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="${p}Submit" type="button">提交位置变更</button><button class="btn ghost" id="${p}Clear" type="button">清空清单</button></div>
+    <div class="hint">提交后要上传到电脑，电脑上的人审批通过，位置才会真的改。</div>
+  </div>
+  <div class="card"><div class="bdstat">我提交的 <button class="btn ghost" id="${p}UpAll" type="button" style="padding:3px 12px;font-size:14px;float:right">上传位置变更</button></div><div id="${p}Mine"></div></div>`;
+}
+function renderMove(p) {
+  const page = $(p === "dm" ? "pageMove" : "pageIMove");
+  if (!page || !page.firstElementChild) return;
+  const dev = p === "dm", mine = loadMoves().filter(r => r.kind === KINDS[p].kind).sort((a, b) => b.t - a.t);
+  $(`${p}Stat`).innerHTML = dev
+    ? (KNOWN.rows.some(r => r.d) ? `设备清单共 <b>${KNOWN.rows.filter(r => r.d).length}</b> 台` : "还没有设备清单：请联网打开一次手机端（电脑上要先发布）")
+    : (ITEMS_DATA.rows.length ? `有库存的物品共 <b>${ITEMS_DATA.rows.length}</b> 种${ITEMS_DATA.at ? "（" + ITEMS_DATA.at + " 更新）" : ""}` : "还没有物品清单：请联网打开一次手机端（电脑上要先发布）");
+  const lines = drafts[p], warn = pendingKeys(p);
+  $(`${p}Count`).innerHTML = lines.length ? `清单里 <b>${lines.length}</b> ${dev ? "台" : "个库位"}` : "清单是空的：先扫码或搜索，加进来";
+  $(`${p}Lines`).innerHTML = lines.map((l, i) => `<div class="mvline"><div class="t"><div class="n"><span data-raw>${safe(l.name || l.code)}</span></div>` +
+    `<div class="s code" data-raw>${safe(dev ? idLine(l.asset, l.code) : l.code + (l.spec ? " · " + l.spec : ""))}</div>` +
+    `<div class="s" data-raw>${safe(dev ? [l.model, l.from].filter(Boolean).join(" · ") : T(whName(l.wh)) + " · " + l.from + " · " + l.qty)}</div>` +
+    `${warn.has(lineKey(p, l)) ? `<div class="w">已有一份还没处理完的位置变更</div>` : ""}</div><button class="x" type="button" data-del="${i}">×</button></div>`).join("");
+  $(`${p}Submit`).disabled = !lines.length;
+  const unsent = mine.filter(r => !r.sent).length;
+  $(`${p}UpAll`).classList.toggle("hidden", !unsent);
+  $(`${p}Mine`).innerHTML = mine.length ? mine.map(r => {
+    const [cls, txt, note] = moveStatus(r);
+    const names = r.lines.slice(0, 3).map(l => l.name || l.code).join("、") + (r.lines.length > 3 ? ` 等${r.lines.length}` : "");
+    return `<div class="mvreq" data-uid="${safe(r.uid)}"><div class="h"><b data-raw>${safe(r.to)}</b><span class="mvst ${cls}">${txt}</span></div>` +
+      `<div class="s" data-raw>${safe(fmtWhen(r.t))} · ${r.lines.length} ${dev ? "台" : "个库位"} · ${safe(names)}</div>` +
+      `${note ? `<div class="s" style="color:${cls === "no" ? "var(--danger)" : "var(--sub)"}">${cls === "no" ? "原因：" : ""}<span data-raw>${safe(note)}</span></div>` : ""}` +
+      `<div class="r">${cls === "new" ? `<button type="button" data-act="up">上传</button>` : ""}${cls === "no" ? `<button type="button" data-act="redo">改一改重新提交</button>` : ""}` +
+      `${cls === "new" || cls === "no" || cls === "done" ? `<button type="button" class="d" data-act="del">删除</button>` : ""}</div></div>`;
+  }).join("") : `<div class="empty">还没有提交过</div>`;
+}
+// 加进清单（设备：以 KNOWN 清单里的一行；物品：一个库位）
+function addMoveLine(p, line) {
+  const k = lineKey(p, line);
+  if (drafts[p].some(l => lineKey(p, l) === k)) { toast("这个已经在清单里了"); return false; }
+  drafts[p].push(line); saveDrafts(); renderMove(p);
+  if (pendingKeys(p).has(k)) toast("注意：这个已经有一份还没处理完的位置变更", 3500);
+  return true;
+}
+const devLine = r => ({ code: r.d || r.a, asset: r.a || "", name: r.n || "", model: r.m || "", from: r.p || "" });
+function showItemHits(p, rows, scanned) {
+  const box = $(`${p}Hits`);
+  box.innerHTML = rows.length ? rows.slice(0, 8).map(it => `<div class="mvhit"><div class="n"><b data-raw>${safe(it.n || it.c)}</b></div><div class="s hint" data-raw>${safe(it.c + (it.s ? " · " + it.s : ""))}</div>` +
+    it.l.map((x, i) => `<div class="mvline"><div class="t"><div class="s" data-raw>${safe(T(whName(x.w)) + " · " + x.p + " · " + x.q)}</div></div><button class="add" type="button" data-add="${safe(it.c)}|${i}">加入</button></div>`).join("") + `</div>`).join("") +
+    (rows.length > 8 ? `<div class="hint">还有 ${rows.length - 8} 种，请把搜索词写得更具体</div>` : "") : `<div class="empty">${scanned ? "物品清单里没有这个编号（可能没库存、或电脑还没发布）" : "没有找到"}</div>`;
+}
+function itemLine(it, x) { return { code: it.c, name: it.n, spec: it.s, wh: x.w, from: x.p, qty: x.q }; }
+function setupMove(p) {
+  const dev = p === "dm", page = $(dev ? "pageMove" : "pageIMove");
+  page.innerHTML = moveHtml(p);
+  try { $(`${p}Auto`).checked = localStorage.getItem("mvAuto") !== "0"; } catch {}
+  $(`${p}Auto`).onchange = () => { try { localStorage.setItem("mvAuto", $(`${p}Auto`).checked ? "1" : "0"); } catch {} };
+  const goOn = () => { if ($(`${p}Auto`).checked) setTimeout(() => startScan(`${p}ScanIn`), 1200); };
+  const bad = () => { if (navigator.vibrate) navigator.vibrate([250, 100, 250]); beep(); };
+  $(`${p}Scan`).onclick = () => startScan(`${p}ScanIn`);
+  $(`${p}ScanIn`).addEventListener("input", e => {
+    const text = e.target.value.trim(); e.target.value = ""; if (!text) return;
+    if (dev) {
+      const row = findByAsset(text) || findDevice(text);
+      if (!row) { bad(); toast(KNOWN.rows.some(r => r.d) ? `清单里没有这台设备：${text}` : "还没有设备清单：请联网打开一次手机端（电脑上要先发布）", 4000); goOn(); return; }
+      if (navigator.vibrate) navigator.vibrate(60);
+      if (addMoveLine(p, devLine(row))) toast(`已加入：${row.n || row.d}`);
+      goOn();
+    } else {
+      const keys = codeCandidates(text).concat([text.trim().toLowerCase()]);
+      const it = ITEMS_DATA.rows.find(r => keys.includes(r.c.toLowerCase()) || keys.includes(codeKey(r.c)));
+      if (!it) { bad(); showItemHits(p, [], true); return; }
+      if (navigator.vibrate) navigator.vibrate(60);
+      if (it.l.length === 1) { if (addMoveLine(p, itemLine(it, it.l[0]))) toast(`已加入：${it.n || it.c}`); $(`${p}Hits`).innerHTML = ""; goOn(); }
+      else showItemHits(p, [it], true);                                           // 放在几个库位：让人选搬哪一个
+    }
+  });
+  $(`${p}Q`).addEventListener("input", e => {
+    const words = bindWords(e.target.value), match = (...v) => { const k = bindFold(v.join(" ")); return words.every(w => k.includes(w)); };
+    if (!words.length) { $(`${p}Hits`).innerHTML = ""; return; }
+    if (dev) {
+      const rows = KNOWN.rows.filter(r => r.d && match(r.n, r.m, r.a, r.d, r.p));
+      $(`${p}Hits`).innerHTML = rows.length ? rows.slice(0, 8).map(r => `<div class="mvline"><div class="t"><div class="n"><span data-raw>${safe(r.n || r.d)}</span></div><div class="s code" data-raw>${safe(idLine(r.a, r.d))}</div><div class="s" data-raw>${safe([r.m, r.p].filter(Boolean).join(" · "))}</div></div><button class="add" type="button" data-addd="${safe(r.d)}">加入</button></div>`).join("") +
+        (rows.length > 8 ? `<div class="hint">还有 ${rows.length - 8} 台，请把搜索词写得更具体</div>` : "") : `<div class="empty">没有找到</div>`;
+    } else showItemHits(p, ITEMS_DATA.rows.filter(r => match(r.n, r.s, r.c)), false);
+  });
+  page.addEventListener("click", async e => {
+    const del = e.target.closest("[data-del]");
+    if (del) { drafts[p].splice(+del.dataset.del, 1); saveDrafts(); renderMove(p); return; }
+    const addd = e.target.closest("[data-addd]");
+    if (addd) { const r = KNOWN.rows.find(x => x.d === addd.dataset.addd); if (r && addMoveLine(p, devLine(r))) { $(`${p}Q`).value = ""; $(`${p}Hits`).innerHTML = ""; } return; }
+    const add = e.target.closest("[data-add]");
+    if (add) {
+      const [c, i] = add.dataset.add.split("|"), it = ITEMS_DATA.rows.find(r => r.c === c);
+      if (it && it.l[+i] && addMoveLine(p, itemLine(it, it.l[+i]))) { add.disabled = true; add.textContent = "已加入"; }
+      return;
+    }
+    const mode = e.target.closest(`#${p}_mode button`);                          // 没有位置库时的旧式选择（栋 / 层 / 货架 / 产线）
+    if (mode) { $(`${p}_mode`).dataset.mode = mode.dataset.m; for (const x of $(`${p}_mode`).children) x.classList.toggle("on", x === mode); $(`${p}_shelf`).classList.toggle("hidden", mode.dataset.m !== "shelf"); $(`${p}_line`).classList.toggle("hidden", mode.dataset.m === "shelf"); updatePlaceView(p); return; }
+    const req = e.target.closest("[data-uid]"), act = e.target.closest("[data-act]");
+    if (req && act) {
+      const list = loadMoves(), r = list.find(x => x.uid === req.dataset.uid); if (!r) return;
+      if (act.dataset.act === "up") { await sendMoves([r.uid]); }
+      else if (act.dataset.act === "del") {
+        if (!confirm(T(moveStatus(r)[0] === "new" ? "删除这份还没上传的位置变更？" : "从手机里删除这条记录？（电脑上的记录不受影响）"))) return;
+        saveMoves(list.filter(x => x.uid !== r.uid));
+      } else if (act.dataset.act === "redo") {
+        for (const l of r.lines) if (!drafts[p].some(d => lineKey(p, d) === lineKey(p, l))) drafts[p].push(l);
+        saveDrafts(); saveMoves(list.filter(x => x.uid !== r.uid)); toast("已放回清单，改一下新位置再提交");
+        $(`${p}Count`).scrollIntoView({ block: "center" });
+      }
+      renderMove(p);
+    }
+  });
+  $(`${p}Clear`).onclick = () => { if (!drafts[p].length || !confirm(T("清空清单？"))) return; drafts[p] = []; saveDrafts(); renderMove(p); };
+  $(`${p}Submit`).onclick = async () => {
+    const lines = drafts[p]; if (!lines.length) return;
+    const place = placeValue(placeState(p));
+    if (place.error) { toast(place.error); return; }
+    if (!place.value) { toast("请选择新位置"); const o = $(`${p}_open`); if (o) o.focus(); return; }
+    const to = place.value, keep = lines.filter(l => (dev ? l.from : l.from) !== to);
+    if (!keep.length) { toast("清单里的都已经在这个位置了"); return; }
+    if (keep.length < lines.length && !confirm(T(`有 ${lines.length - keep.length} 个已经在这个位置，已去掉。继续提交剩下的 ${keep.length} 个？`))) return;
+    const uid = `${phoneId()}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+    const list = loadMoves(); list.push({ uid, kind: KINDS[p].kind, to, t: Date.now(), sent: false, lines: keep });
+    if (!jset(MV_KEY, list)) return;
+    drafts[p] = []; saveDrafts(); renderMove(p); paintHome();
+    const r = await sendMoves([uid], true);
+    if (r === "noinbox") { toast("已存好。还没连接电脑，点「上传位置变更」选保存/分享，或先连接电脑", 6000); }
+  };
+  $(`${p}UpAll`).onclick = () => sendMoves(loadMoves().filter(r => !r.sent && r.kind === KINDS[p].kind).map(r => r.uid));
+  renderMove(p);
+}
+function movesCsv(list) {
+  const me = phoneId(), head = ["手机", "提交编号", "提交时间", "类型", "新位置", "编码", "原位置", "库位类型", "名称", "规格"];
+  const lines = [head.map(csvCell).join(",")];
+  for (const r of list) for (const l of r.lines)
+    lines.push([me, r.uid, fmtWhen(r.t), r.kind, r.to, l.code, l.from || "", r.kind === "物品" ? l.wh : "", l.name || "", r.kind === "物品" ? l.spec || "" : l.model || ""].map(csvCell).join(","));
+  return makeZip([{ name: "位置变更.csv", data: new TextEncoder().encode("﻿" + lines.join("\r\n") + "\r\n") }]);
+}
+function markMovesSent(uids) {
+  const list = loadMoves(); for (const r of list) if (uids.includes(r.uid)) r.sent = true;
+  saveMoves(list); renderMove("dm"); renderMove("im"); paintHome();
+}
+// 上传：连接了电脑就直接传（悄悄传，传不上去留在手机里）；没连接就弹出保存 / 分享
+async function sendMoves(uids, quiet) {
+  const list = loadMoves().filter(r => uids.includes(r.uid));
+  if (!list.length) return "none";
+  const inbox = loadInbox();
+  if (!inbox) {
+    if (quiet) return "noinbox";
+    const blob = movesCsv(list), name = `位置变更_${stamp()}.zip`, file = new File([blob], name, { type: "application/zip" });
+    pending = { pkg: { ids: [], photos: 0, blob, name }, file, blob, name, moveUids: uids, canShare: !!(navigator.canShare && navigator.canShare({ files: [file] })) };
+    $("sheetInfo").textContent = `${list.length} 份位置变更（电脑上「设备盘点」→「位置更新」里审批）` + (pending.canShare ? "" : "。此环境不支持直接分享，请点「保存到手机」，再用微信等发给电脑");
+    openExportSheet();
+    return "sheet";
+  }
+  try {
+    const res = await inboxPutZip(inbox, movesCsv(list));
+    if (res.status === 200 || res.status === 201) { markMovesSent(uids); toast("已上传，电脑几分钟内收到，审批结果会显示在「我提交的」里", 4500); return "ok"; }
+    toast(inboxProblem(res.status), 6000); return "fail";
+  } catch { toast("没有网络，连上网再点「上传」（已存在手机里，没丢）", 5000); return "offline"; }
+}
+// 首页：还有几份没上传 / 在等审批 / 被退回
+function paintHome() {
+  const all = loadMoves();
+  for (const [id, g] of [["hbDev", "设备"], ["hbItem", "物品"]]) {
+    const mine = all.filter(r => r.kind === g), count = k => mine.filter(r => moveStatus(r)[0] === k).length;
+    const parts = [count("new") ? `${count("new")} 份位置变更还没上传` : "", count("wait") ? `${count("wait")} 份待审批` : "", count("no") ? `${count("no")} 份被退回` : ""].filter(Boolean);
+    $(id).textContent = parts.join(" · "); $(id).classList.toggle("hidden", !parts.length);
+  }
+}
+Object.assign(VI, {
+  "设备管理": "Quản lý thiết bị", "物品管理": "Quản lý vật tư", "‹ 首页": "‹ Trang chủ", "设备统计": "Thống kê thiết bị", "物品统计": "Thống kê vật tư",
+  "设备位置变更": "Đổi vị trí thiết bị", "物品位置变更": "Đổi vị trí vật tư", "记录": "Ghi", "已记录": "Đã ghi",
+  "设备统计 · 补资产编号 · 补资产标签 · 标签核对 · 设备位置变更": "Thống kê · Bổ sung mã tài sản · Bổ sung tem · Đối chiếu tem · Đổi vị trí",
+  "物品统计 · 物品位置变更": "Thống kê vật tư · Đổi vị trí vật tư",
+  "新位置": "Vị trí mới", "提交位置变更": "Gửi đổi vị trí", "清空清单": "Xóa danh sách", "上传位置变更": "Tải lên đổi vị trí", "我提交的": "Đã gửi",
+  "还没有提交过": "Chưa gửi lần nào", "还没上传": "Chưa tải lên", "已上传，等电脑收取": "Đã tải lên, chờ máy tính nhận", "待审批": "Chờ duyệt", "已通过": "Đã duyệt", "已退回": "Bị trả lại",
+  "上传": "Tải lên", "删除": "Xóa", "加入": "Thêm", "已加入": "Đã thêm", "改一改重新提交": "Sửa rồi gửi lại", "货架": "Kệ hàng", "仓库存货": "Tồn kho nhà kho",
+  "清单是空的：先扫码或搜索，加进来": "Danh sách trống: hãy quét mã hoặc tìm rồi thêm vào",
+  "这个已经在清单里了": "Mục này đã có trong danh sách", "注意：这个已经有一份还没处理完的位置变更": "Chú ý: mục này đã có một yêu cầu đổi vị trí chưa xử lý xong",
+  "已有一份还没处理完的位置变更": "Đã có một yêu cầu đổi vị trí chưa xử lý xong", "请选择新位置": "Hãy chọn vị trí mới", "清单里的都已经在这个位置了": "Tất cả đã ở vị trí này",
+  "已存好。还没连接电脑，点「上传位置变更」选保存/分享，或先连接电脑": "Đã lưu. Chưa kết nối máy tính: bấm「Tải lên đổi vị trí」để lưu/chia sẻ, hoặc kết nối máy tính trước",
+  "已上传，电脑几分钟内收到，审批结果会显示在「我提交的」里": "Đã tải lên, máy tính sẽ nhận trong vài phút; kết quả duyệt hiện trong mục「Đã gửi」",
+  "没有网络，连上网再点「上传」（已存在手机里，没丢）": "Không có mạng, hãy kết nối rồi bấm「Tải lên」(đã lưu trong điện thoại, không mất)",
+  "已放回清单，改一下新位置再提交": "Đã đưa lại vào danh sách, hãy đổi vị trí mới rồi gửi lại", "清单里的设备都改到这个位置": "Các thiết bị trong danh sách đều đổi sang vị trí này",
+  "只能逐级选，选到最下一级。": "Chỉ chọn từng cấp, chọn đến cấp cuối cùng.", "提交后要上传到电脑，电脑上的人审批通过，位置才会真的改。": "Sau khi gửi cần tải lên máy tính; người duyệt đồng ý thì vị trí mới thật sự đổi.",
+  "扫完自动接着扫": "Quét xong tự quét tiếp",
+});
+setupMove("dm"); setupMove("im");
+function initNav() {
+  const last = (() => { try { return localStorage.getItem("navLast") || ""; } catch { return ""; } })(), [g, tab] = last.split(":");
+  showGroup(GROUPS[g] ? g : "", tab);
+}
+
 try { const m = localStorage.getItem("keepMode"); if (m) $("keepMode").value = m; } catch {}
 $("langBtn").onclick = () => {
   snapshotForm();
@@ -3382,7 +3739,7 @@ $("langBtn").onclick = () => {
   renderLabel(); if (labelOpen) { closeLabel(); }
   renderCheck();
 };
-setRoom(room); renderTypes(); renderForm(); refreshCount(); refreshModelPhotos(); applyLang(); setupMap(); setupPicker(); loadKnown().then(loadAutoDevices);
+setRoom(room); renderTypes(); renderForm(); refreshCount(); refreshModelPhotos(); applyLang(); setupMap(); setupPicker(); initNav(); loadKnown().then(loadAutoDevices);
 if (!window.isSecureContext) $("insecureBar").classList.remove("hidden");
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
