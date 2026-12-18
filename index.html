@@ -298,6 +298,7 @@ header .hr, header .hl { display:flex; align-items:center; gap:8px; }
 
 /* ---- 操作按钮放顶部 ---- */
 .top { position:sticky; top:0; z-index:6; }
+html.embed .top, html.embed #crumb, html.embed #tabs, html.embed #bar { display:none !important; }
 .top header { position:static; }
 .top .bar { position:static; border-top:0; border-bottom:1px solid var(--line); padding:6px 10px; }
 .toast { bottom:auto; top:calc(104px + env(safe-area-inset-top)); }
@@ -502,6 +503,18 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
       <button class="btn ghost" id="dCopy" type="button">复制新增</button>
       <button class="btn danger" id="dDel" type="button">删除</button>
     </div>
+  </div>
+</div>
+<div class="mask hidden" id="empMask">
+  <div class="sheet">
+    <h2>请输入员工ID</h2>
+    <p>7位数字。电脑上会记下是谁提交的位置变更。</p>
+    <input id="empIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" placeholder="例如 1802392">
+    <div class="chips" id="empHits"></div>
+    <p id="empErr" class="hidden" style="color:var(--danger);margin:8px 0 0"></p>
+    <p id="empNote" class="hidden" style="margin:8px 0 0;font-size:13px"></p>
+    <button class="btn block" id="empOk" type="button">确定</button>
+    <button class="btn ghost block" id="empCancel" type="button" style="border-color:var(--line);color:var(--sub)">取消</button>
   </div>
 </div>
 <div class="mask hidden" id="mask">
@@ -1554,6 +1567,12 @@ PATTERNS.push(
 );
 let lang = "zh";
 try { lang = localStorage.getItem("lang") === "vi" ? "vi" : "zh"; } catch {}
+// 嵌入模式（?embed=dm&lang=vi）：查询网站把「设备位置变更」这一页放在自己里面，不显示标题栏 / 菜单，也不改这里记住的上次页面
+const EMBED = /[?&]embed=dm\b/.test(location.search);
+if (EMBED) {
+  const want = /[?&]lang=(vi|zh)\b/.exec(location.search); if (want) lang = want[1];
+  document.documentElement.classList.add("embed");
+}
 // 一段文字 → 越南语（没有对应翻译的原样返回）。前后空格保留；「甲 · 乙」按段翻译。
 function mapText(s) {
   if (lang !== "vi") return s;
@@ -2309,7 +2328,7 @@ function loadAutoDevices() {
       const d = window.DEVICES;
       if (d && Array.isArray(d.rows)) {
         AUTO = { at: d.at || "", rows: d.rows.map(r => ({ a: r[0], d: r[1], s: r[2], l: r[3], n: r[4], m: r[5], p: r[6], g: r[7] })),
-          wait: (d.wait || []).map(r => ({ a: r[0], d: r[1], s: r[2], l: r[3], n: r[4], m: r[5], p: r[6] })) };
+          wait: (d.wait || []).map(r => ({ a: r[0], d: r[1], s: r[2], l: r[3], n: r[4], m: r[5], p: r[6] })), staff: Array.isArray(d.staff) ? d.staff : [] };
         devicesLoadedAt = Date.now();
         MOVE_STATE = new Map((d.moves || []).map(m => [m[0], [m[1], m[2] || ""]]));
         rebuildKnown(); paintKnownBar(); renderBind(); renderLabel(); if (typeof renderCheck === "function") renderCheck();
@@ -2758,7 +2777,7 @@ $("tabs").addEventListener("click", e => {
   $("bar").classList.toggle("hidden", !group || tab === "mv" || tab === "imv");
   $("tabs").querySelector('[data-tab="new"]').classList.toggle("on", tab === "new" || tab === "list");     // 统计 = 记录 + 已记录
   for (const x of document.querySelectorAll(".statSeg button")) x.classList.toggle("on", x.dataset.st === tab);
-  if (group) try { localStorage.setItem("navLast", group + ":" + tab); } catch {}
+  if (group && !EMBED) try { localStorage.setItem("navLast", group + ":" + tab); } catch {}
   $("save").classList.toggle("hidden", tab !== "new");
   $("clearForm").classList.toggle("hidden", tab !== "new" || !!editingId);
   if (tab === "list") renderList();
@@ -3652,8 +3671,9 @@ function setupMove(p) {
     const to = place.value, keep = lines.filter(l => (dev ? l.from : l.from) !== to);
     if (!keep.length) { toast("清单里的都已经在这个位置了"); return; }
     if (keep.length < lines.length && !confirm(T(`有 ${lines.length - keep.length} 个已经在这个位置，已去掉。继续提交剩下的 ${keep.length} 个？`))) return;
+    const emp = await askEmp(); if (!emp) return;                                  // 先填员工ID，不填不提交
     const uid = `${phoneId()}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
-    const list = loadMoves(); list.push({ uid, kind: KINDS[p].kind, to, t: Date.now(), sent: false, lines: keep });
+    const list = loadMoves(); list.push({ uid, kind: KINDS[p].kind, to, t: Date.now(), sent: false, emp, lines: keep });
     if (!jset(MV_KEY, list)) return;
     drafts[p] = []; saveDrafts(); renderMove(p); paintHome();
     const r = await sendMoves([uid], true);
@@ -3662,11 +3682,50 @@ function setupMove(p) {
   $(`${p}UpAll`).onclick = () => sendMoves(loadMoves().filter(r => !r.sent && r.kind === KINDS[p].kind).map(r => r.uid));
   renderMove(p);
 }
+// 员工ID：提交 / 上传位置变更前弹窗填，必须是 7 位纯数字；员工管理里没有的也能提交。输入时按已有的ID和这台手机填过的ID自动筛选
+const EMP_RE = /^\d{7}$/;
+function empKnown() {
+  const recent = jget("empRecent", []), staff = AUTO.staff || [];
+  return [...new Set([...recent.filter(x => EMP_RE.test(x)), ...staff])];
+}
+function empRemember(id) {
+  const list = [id, ...jget("empRecent", []).filter(x => x !== id)].slice(0, 5);
+  try { localStorage.setItem("empRecent", JSON.stringify(list)); localStorage.setItem("empLast", id); } catch {}
+}
+function askEmp() {
+  return new Promise(done => {
+    const mask = $("empMask"), input = $("empIn"), staff = new Set(AUTO.staff || []);
+    const draw = () => {
+      const v = input.value, all = empKnown();
+      const hits = (v ? all.filter(x => x.startsWith(v)).concat(all.filter(x => !x.startsWith(v) && x.includes(v))) : all.slice(0, 5)).slice(0, 6);
+      $("empHits").innerHTML = hits.map(x => `<button type="button" class="chip" data-emp="${x}">${x}</button>`).join("");
+      const note = $("empNote");
+      note.classList.toggle("hidden", !(EMP_RE.test(v) && staff.size && !staff.has(v)));
+      note.textContent = "员工管理里没有这个ID，也可以提交";
+      if (!$("empErr").classList.contains("hidden") && EMP_RE.test(v)) $("empErr").classList.add("hidden");
+    };
+    const close = v => { mask.classList.add("hidden"); input.removeEventListener("input", onInput); input.removeEventListener("keydown", onKey); $("empOk").onclick = $("empCancel").onclick = mask.onclick = null; done(v); };
+    const onInput = () => { input.value = input.value.replace(/\D/g, "").slice(0, 7); draw(); };
+    const ok = () => {
+      const v = input.value.trim();
+      if (!EMP_RE.test(v)) { const e = $("empErr"); e.textContent = "员工ID必须是7位纯数字"; e.classList.remove("hidden"); input.focus(); return; }
+      empRemember(v); close(v);
+    };
+    const onKey = e => { if (e.key === "Enter") { e.preventDefault(); ok(); } };
+    input.addEventListener("input", onInput); input.addEventListener("keydown", onKey);
+    $("empOk").onclick = ok; $("empCancel").onclick = () => close(null);
+    mask.onclick = e => { const c = e.target.closest("[data-emp]"); if (c) { input.value = c.dataset.emp; draw(); } else if (e.target === mask) close(null); };
+    $("empErr").classList.add("hidden");
+    input.value = (() => { try { return localStorage.getItem("empLast") || ""; } catch { return ""; } })();
+    if (!EMP_RE.test(input.value)) input.value = "";
+    draw(); mask.classList.remove("hidden"); input.focus(); input.select();
+  });
+}
 function movesCsv(list) {
-  const me = phoneId(), head = ["手机", "提交编号", "提交时间", "类型", "新位置", "编码", "原位置", "库位类型", "名称", "规格"];
+  const me = phoneId(), head = ["手机", "提交编号", "提交时间", "类型", "新位置", "编码", "原位置", "库位类型", "名称", "规格", "员工ID"];
   const lines = [head.map(csvCell).join(",")];
   for (const r of list) for (const l of r.lines)
-    lines.push([me, r.uid, fmtWhen(r.t), r.kind, r.to, l.code, l.from || "", r.kind === "物品" ? l.wh : "", l.name || "", r.kind === "物品" ? l.spec || "" : l.model || ""].map(csvCell).join(","));
+    lines.push([me, r.uid, fmtWhen(r.t), r.kind, r.to, l.code, l.from || "", r.kind === "物品" ? l.wh : "", l.name || "", r.kind === "物品" ? l.spec || "" : l.model || "", r.emp || ""].map(csvCell).join(","));
   return makeZip([{ name: "位置变更.csv", data: new TextEncoder().encode("﻿" + lines.join("\r\n") + "\r\n") }]);
 }
 function markMovesSent(uids) {
@@ -3677,6 +3736,11 @@ function markMovesSent(uids) {
 async function sendMoves(uids, quiet) {
   const list = loadMoves().filter(r => uids.includes(r.uid));
   if (!list.length) return "none";
+  if (list.some(r => !r.emp)) {                                                 // 旧版存下来的、没有员工ID的：上传前补一个
+    const emp = await askEmp(); if (!emp) return "cancel";
+    const all = loadMoves(); for (const r of all) if (uids.includes(r.uid) && !r.emp) r.emp = emp;
+    saveMoves(all); for (const r of list) if (!r.emp) r.emp = emp;
+  }
   const inbox = loadInbox();
   if (!inbox) {
     if (quiet) return "noinbox";
@@ -3707,6 +3771,8 @@ Object.assign(VI, {
   "设备统计 · 补资产编号 · 补资产标签 · 标签核对 · 设备位置变更": "Thống kê · Bổ sung mã tài sản · Bổ sung tem · Đối chiếu tem · Đổi vị trí",
   "物品统计 · 物品位置变更": "Thống kê vật tư · Đổi vị trí vật tư",
   "新位置": "Vị trí mới", "提交位置变更": "Gửi đổi vị trí", "清空清单": "Xóa danh sách", "上传位置变更": "Tải lên đổi vị trí", "我提交的": "Đã gửi",
+  "请输入员工ID": "Nhập mã nhân viên", "7位数字。电脑上会记下是谁提交的位置变更。": "7 chữ số. Máy tính sẽ ghi lại ai đã gửi đổi vị trí.",
+  "例如 1802392": "Ví dụ 1802392", "员工ID必须是7位纯数字": "Mã nhân viên phải đúng 7 chữ số", "员工管理里没有这个ID，也可以提交": "Mã này không có trong danh sách nhân viên, vẫn có thể gửi", "确定": "Xác nhận",
   "还没有提交过": "Chưa gửi lần nào", "还没上传": "Chưa tải lên", "已上传，等电脑收取": "Đã tải lên, chờ máy tính nhận", "待审批": "Chờ duyệt", "已通过": "Đã duyệt", "已退回": "Bị trả lại",
   "上传": "Tải lên", "删除": "Xóa", "加入": "Thêm", "已加入": "Đã thêm", "改一改重新提交": "Sửa rồi gửi lại", "货架": "Kệ hàng", "仓库存货": "Tồn kho nhà kho",
   "清单是空的：先扫码或搜索，加进来": "Danh sách trống: hãy quét mã hoặc tìm rồi thêm vào",
@@ -3721,6 +3787,7 @@ Object.assign(VI, {
 });
 setupMove("dm"); setupMove("im");
 function initNav() {
+  if (EMBED) { showGroup("dev", "mv"); return; }
   const last = (() => { try { return localStorage.getItem("navLast") || ""; } catch { return ""; } })(), [g, tab] = last.split(":");
   showGroup(GROUPS[g] ? g : "", tab);
 }
