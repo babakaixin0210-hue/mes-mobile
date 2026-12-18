@@ -144,6 +144,11 @@ textarea { min-height:64px; resize:vertical; }
 .withscan { display:flex; gap:8px; }
 .withscan input { flex:1; min-width:0; }
 .scanbtn { flex:none; border:1px solid var(--main); background:none; color:var(--main); border-radius:8px; padding:0 14px; font-size:15px; }
+.connect-ask { position:fixed; inset:0; z-index:20; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:18px; }
+.connect-ask .box { background:#fff; border-radius:16px; padding:20px 18px; max-width:420px; width:100%; display:flex; flex-direction:column; gap:12px; }
+.connect-ask h3 { margin:0; font-size:19px; }
+.connect-ask p { margin:0; font-size:15px; color:#475569; line-height:1.5; }
+.connect-ask .btn { width:100%; }
 .scan { position:fixed; inset:0; z-index:30; overflow:hidden; background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:#fff; }
 .scan video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .scan .frame { position:relative; width:92vw; max-width:560px; height:64vw; max-height:380px; border:3px solid #4c8dff; border-radius:12px; box-shadow:0 0 0 100vmax rgba(0,0,0,.45); }
@@ -460,6 +465,14 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
 </div>
 
 <div class="lb hidden" id="lb"><img id="lbImg" alt=""></div>
+<div class="connect-ask hidden" id="connectAsk">
+  <div class="box">
+    <h3>第一次使用：连接电脑</h3>
+    <p>请扫描电脑上「手机连接二维码」，只需要这一次，以后不用再扫。</p>
+    <button class="btn" id="askScan" type="button">扫码连接电脑</button>
+    <button class="btn ghost" id="askPaste" type="button">粘贴连接码</button>
+  </div>
+</div>
 <div class="scan hidden" id="scan">
   <video id="scanVideo" playsinline muted></video>
   <div class="frame"></div>
@@ -2677,6 +2690,7 @@ function paintUpload() {
   $("doConnect").textContent = inbox ? "重新连接电脑（扫码）" : "连接电脑（扫码）";
   $("upTip").textContent = inbox ? "已连接：" + inbox.repo : "";
   $("upTip").classList.toggle("hidden", !inbox);
+  $("connectAsk").classList.toggle("hidden", !(EMBED && !inbox));       // 嵌在查询网站里的「设备位置变更」：第一次打开就提示扫码，在这一页里扫，不跳转
 }
 function blobBase64(blob) {
   return new Promise((ok, no) => {
@@ -2734,6 +2748,9 @@ async function saveConnection(text) {
 function connectScan() { startScan("connIn"); }
 $("connIn").addEventListener("input", e => { const v = e.target.value; e.target.value = ""; if (v) saveConnection(v); });
 $("doConnect").onclick = connectScan;
+paintUpload();                                                      // 嵌入模式：没连接过就马上提示扫码
+$("askScan").onclick = connectScan;
+$("askPaste").onclick = () => $("doPaste").onclick();
 $("doPaste").onclick = () => { const v = prompt(T("把电脑上「手机连接二维码」旁复制的连接码粘贴到这里")); if (v) saveConnection(v); };
 $("doUpload").onclick = () => uploadNow();
 async function finish(how) {
@@ -3784,6 +3801,7 @@ Object.assign(VI, {
   "已放回清单，改一下新位置再提交": "Đã đưa lại vào danh sách, hãy đổi vị trí mới rồi gửi lại", "清单里的设备都改到这个位置": "Các thiết bị trong danh sách đều đổi sang vị trí này",
   "只能逐级选，选到最下一级。": "Chỉ chọn từng cấp, chọn đến cấp cuối cùng.", "提交后要上传到电脑，电脑上的人审批通过，位置才会真的改。": "Sau khi gửi cần tải lên máy tính; người duyệt đồng ý thì vị trí mới thật sự đổi.",
   "扫完自动接着扫": "Quét xong tự quét tiếp",
+  "第一次使用：连接电脑": "Lần đầu: kết nối máy tính", "请扫描电脑上「手机连接二维码」，只需要这一次，以后不用再扫。": "Hãy quét「mã QR kết nối điện thoại」trên máy tính, chỉ cần một lần, sau này không cần quét lại.", "扫码连接电脑": "Quét mã kết nối máy tính", "粘贴连接码": "Dán mã kết nối",
 });
 setupMove("dm"); setupMove("im");
 function initNav() {
