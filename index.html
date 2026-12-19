@@ -813,8 +813,9 @@ function addLibNode(parent) {
 // ---- 地图模块（marks.js 由电脑端导出：楼层图 + 标注方块）-------------------------------------------
 // 地图组件（#mapBody）只在录入选位置时用：放在全屏的 #mapView 里点选。
 // 拖动、双指缩放、双击放大都是自己实现的（图和方块用同一套坐标），方块上直接写名称，可以搜索位置或名称。
-const MAPS = window.MAPS || [];
-const MARKS = (window.MAP_MARKS || []).map(r => ({ id: r[0], map: r[1], loc: r[2], label: r[3], label_vi: r[4], x: r[5], y: r[6], w: r[7], h: r[8] }));
+const RETIRED_MAPS = ["v3-2f-mofang"];      // 模房 is not recorded on the phone: its plan is not offered (also when the phone still holds an old marks.js)
+const MAPS = (window.MAPS || []).filter(m => !RETIRED_MAPS.includes(m[0]));
+const MARKS = (window.MAP_MARKS || []).filter(r => !RETIRED_MAPS.includes(r[1])).map(r => ({ id: r[0], map: r[1], loc: r[2], label: r[3], label_vi: r[4], x: r[5], y: r[6], w: r[7], h: r[8] }));
 const markName = k => (lang === "vi" ? (k.label_vi || k.label) : (k.label || k.label_vi)) || "";
 const markLabel = k => markName(k) || k.loc.split("-").pop();
 const segs = s => String(s || "").toUpperCase().split(/[-/／\s]+/).filter(Boolean).map(p => /^\d+$/.test(p) ? String(+p) : p);
