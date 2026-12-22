@@ -278,6 +278,22 @@ input[readonly] { background:var(--line); color:var(--sub); }
 #labelSheet .dsheet { max-height:92vh; }
 #labelSheet .dbtns { position:sticky; bottom:0; background:var(--card); padding-top:8px; }
 .lbasset { font-size:20px; font-weight:700; letter-spacing:.5px; margin-top:6px; word-break:break-all; }
+/* 重拍照片：四个照片位两两一排；拍了新照片的那格描主色边 */
+/* 设备管理有 6 个功能：排成两行三个，字不再挤成两行（列数由 showGroup 按功能个数设） */
+#tabs { display:grid; grid-template-columns:repeat(3, 1fr); gap:1px; background:var(--line); }
+#tabs button { background:var(--card); }
+#tabs button.on { background:var(--main); }
+.rptiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:4px 0 10px; }
+.rptile { text-align:center; border:1px solid var(--line); border-radius:10px; padding:8px 6px; }
+.rptile.new { border:2px solid var(--main); padding:7px 5px; }
+.rptile .plabel { font-size:13px; color:var(--text); font-weight:600; }
+.rptile .now { font-size:11px; color:var(--sub); margin-bottom:4px; }
+.rptile .now.no { color:#b54708; }
+.rptile .pv { width:100%; height:110px; border-radius:8px; background:var(--bg); border:1px dashed var(--line); display:flex; align-items:center; justify-content:center; color:var(--sub); font-size:12px; overflow:hidden; }
+.rptile .pv img { width:100%; height:100%; object-fit:contain; cursor:zoom-in; }
+.rptile .pbtn { font-size:14px; padding:5px 0; margin-top:6px; }
+.rptile .pclr { margin-top:4px; border:0; background:none; color:var(--sub); font-size:12px; text-decoration:underline; }
+.rpnote { font-size:12px; color:var(--sub); margin:-2px 0 8px; }
 
 /* ---- 名称写在格子里 ---- */
 #fields .f { margin-bottom:6px; }
@@ -349,6 +365,57 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
 .mvreq .r { display:flex; gap:8px; margin-top:6px; }
 .mvreq .r button { border:1px solid var(--line); background:none; color:var(--main); border-radius:8px; padding:3px 12px; font-size:13px; }
 .mvreq .r button.d { color:var(--danger); }
+
+/* ---- 领取（查询网站 → 配件查询 → 点一个配件，?embed=issue）---- */
+.ispart { display:flex; gap:10px; align-items:flex-start; }
+.ispic { width:64px; height:64px; flex:none; border-radius:10px; border:1px solid var(--line); background-color:var(--bg); background-repeat:no-repeat; display:flex; align-items:center; justify-content:center; font-size:26px; }
+.ispic.z { cursor:zoom-in; }
+.isinfo { flex:1; min-width:0; }
+.isinfo .nm { font-weight:700; font-size:16px; word-break:break-word; }
+.isinfo .sp { color:var(--sub); font-size:13px; word-break:break-word; }
+.iswh { margin-top:6px; display:grid; gap:3px; }
+.iswh div { display:flex; gap:6px; align-items:baseline; font-size:13px; background:var(--bg); border-radius:6px; padding:3px 8px; }
+.iswh .loc { flex:1; min-width:0; word-break:break-all; }
+.iswh .k { color:var(--sub); font-size:11px; }
+.iswh .q { font-weight:700; }
+.isf { margin-bottom:14px; }
+.isf .ptitle { font-size:14px; color:var(--text); font-weight:600; margin-bottom:6px; }
+.isqty { display:flex; gap:8px; align-items:center; }
+.isqty .btn { width:48px; height:44px; padding:0; font-size:22px; flex:none; }
+.isqty input { width:100px; flex:none; text-align:center; font-size:20px; font-weight:700; height:44px; }
+.isqty .u { color:var(--sub); }
+.isline { margin:0 0 8px; flex-wrap:nowrap; }
+.isline .cc { flex:1; min-width:0; text-align:center; padding:10px 4px; font-weight:600; }
+#isLineNo, #isEmp, #isDev, #isQty { height:44px; font-size:17px; }
+.isdev { display:flex; gap:8px; }
+.isdev input { flex:1; min-width:0; }
+.isdev .btn { flex:none; width:auto; padding:0 16px; height:44px; }
+.bad { border-color:var(--danger) !important; box-shadow:0 0 0 2px rgba(217,45,32,.18); }
+.isnote { font-size:13px; margin-top:5px; }
+.isnote.ok { color:var(--ok); }
+.isnote.err { color:var(--danger); }
+.isnote.warn { color:#b9740c; }
+#isSubmit { padding:13px; font-size:17px; font-weight:600; margin-top:4px; }
+.isdone { text-align:center; padding:18px 14px; }
+.isdone .big { font-size:40px; line-height:1; color:var(--ok); }
+.isdone h3 { margin:8px 0 4px; font-size:18px; }
+.isdone .sum { font-size:14px; word-break:break-word; }
+.isdone .btn { margin-top:10px; }
+.isrec { padding:8px 0; border-bottom:1px solid var(--line); }
+.isrec:last-child { border-bottom:0; }
+.isrec .h { display:flex; gap:6px; align-items:baseline; }
+.isrec .h .n { flex:1; min-width:0; font-weight:600; font-size:14px; word-break:break-word; }
+.isrec .m { font-size:12px; color:var(--sub); margin-top:2px; word-break:break-all; }
+.isrec .why { font-size:12px; color:var(--danger); margin-top:2px; }
+.isrec .btn { margin-top:6px; padding:5px 14px; font-size:13px; }
+.st { font-size:12px; padding:1px 8px; border-radius:99px; white-space:nowrap; flex:none; }
+.st.a { background:rgba(18,128,92,.12); color:var(--ok); }
+.st.r { background:rgba(217,45,32,.12); color:var(--danger); }
+.st.w { background:rgba(31,111,235,.12); color:var(--main); }
+.st.n { background:rgba(185,116,12,.14); color:#b9740c; }
+.st.x { background:var(--bg); color:var(--sub); }
+.ishead { font-weight:700; font-size:15px; margin-bottom:4px; }
+html.embed .toast { top:calc(10px + env(safe-area-inset-top)); }
 </style>
 </head>
 <body>
@@ -360,6 +427,7 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
     <button data-tab="bind">补资产编号</button>
     <button data-tab="label">补资产标签</button>
     <button data-tab="check">标签核对</button>
+    <button data-tab="rephoto">重拍照片</button>
     <button data-tab="mv" class="hidden">设备位置变更</button>
     <button data-tab="imv" class="hidden">物品位置变更</button>
   </div>
@@ -367,7 +435,7 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
 <main id="main">
   <section id="pageHome">
     <div class="homebtns">
-      <button class="homebig" type="button" data-group="dev"><b>设备管理</b><small>设备统计 · 补资产编号 · 补资产标签 · 标签核对 · 设备位置变更</small><span class="hb hidden" id="hbDev"></span></button>
+      <button class="homebig" type="button" data-group="dev"><b>设备管理</b><small>设备统计 · 补资产编号 · 补资产标签 · 标签核对 · 重拍照片 · 设备位置变更</small><span class="hb hidden" id="hbDev"></span></button>
       <button class="homebig" type="button" data-group="item"><b>物品管理</b><small>物品统计 · 物品位置变更</small><span class="hb hidden" id="hbItem"></span></button>
     </div>
   </section>
@@ -443,6 +511,19 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
     <button class="btn ghost block hidden" id="chkMore" type="button">显示更多</button>
     <div class="row"><button class="btn" id="chkExport" type="button">导出核对结果</button><button class="btn danger" id="chkReset" type="button">重新开始核对</button></div>
   </section>
+  <section id="pageRephoto" class="hidden">
+    <div class="card">
+      <div class="bdstat" id="rpStat"></div>
+      <button class="btn block" id="rpScan" type="button">扫设备条码或资产编号</button>
+      <div class="hint">扫到后直接打开这台设备，选要重拍的照片拍好、保存。上传后在电脑「手机数据审核」里通过：新照片换上，旧照片删除</div>
+      <input id="rpScanIn" class="hidden" autocomplete="off">
+      <input id="rpQ" class="bdq" placeholder="扫不出来：搜名称、型号、编号、位置" autocomplete="off">
+      <div class="seg mini bdseg"><button type="button" id="rpFind" class="on">找设备</button><button type="button" id="rpDone">已重拍的</button></div>
+    </div>
+    <div class="card" id="rpList"></div>
+    <button class="btn ghost block hidden" id="rpMore" type="button">显示更多</button>
+    <input type="file" id="rpCam" accept="image/*" capture="environment" class="hidden">
+  </section>
   <section id="pageList" class="hidden">
     <div class="seg mini statSeg"><button type="button" data-st="new">记录</button><button type="button" data-st="list" class="on">已记录</button></div>
     <div class="selbar">
@@ -457,6 +538,30 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
 
   <section id="pageMove" class="hidden"></section>
   <section id="pageIMove" class="hidden"></section>
+  <section id="pageIssue" class="hidden">
+    <div class="card ispart" id="isPart"></div>
+    <div class="card" id="isForm">
+      <div class="isf"><div class="ptitle">领取数量 <b>*</b></div>
+        <div class="isqty"><button type="button" class="btn ghost" id="isMinus">−</button><input id="isQty" type="text" inputmode="numeric" autocomplete="off" maxlength="4"><button type="button" class="btn ghost" id="isPlus">＋</button><span class="u" id="isUnit" data-raw></span></div>
+        <div class="isnote" id="isQtyNote"></div></div>
+      <div class="isf"><div class="ptitle">线别 <b>*</b></div>
+        <div class="cchips isline" id="isLine"><button type="button" class="cc" data-l="FHA">FHA</button><button type="button" class="cc" data-l="FHV">FHV</button><button type="button" class="cc" data-l="FBC">FBC</button><button type="button" class="cc" data-l="FBV">FBV</button></div>
+        <input id="isLineNo" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="线号：填数字，例如 3">
+        <div class="chips" id="isLineHits"></div>
+        <div class="isnote ok" id="isLineView"></div></div>
+      <div class="isf"><div class="ptitle">设备条码 <b>*</b></div>
+        <div class="isdev"><input id="isDev" type="text" autocomplete="off" autocapitalize="characters" placeholder="扫码，或输入设备条码 / 资产编号"><button type="button" class="btn" id="isScan">扫码</button></div>
+        <div class="isnote" id="isDevNote"></div></div>
+      <div class="isf"><div class="ptitle">领取人ID <b>*</b></div>
+        <input id="isEmp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" placeholder="7位数字，例如 1802392">
+        <div class="chips" id="isEmpHits"></div>
+        <div class="isnote" id="isEmpNote"></div></div>
+      <button type="button" class="btn block" id="isSubmit">提交领取</button>
+      <div class="hint" style="margin-top:8px">提交后不用审核：电脑收到后直接记到「领取记录」里，并扣货架库存（一般几分钟内）。</div>
+    </div>
+    <div class="card isdone hidden" id="isDone"></div>
+    <div class="card" id="isMine"></div>
+  </section>
 </main>
 <div class="bar hidden" id="bar">
   <button class="btn" id="save" type="button">保存，录下一个</button>
@@ -505,6 +610,17 @@ main#main { flex:1; min-height:0; width:100%; max-width:640px; margin:0 auto; ov
     </div>
     <button class="btn block hidden" id="lLost" type="button" style="margin-top:8px;background:#b9740c">当前设备无资产标签</button>
     <button class="btn danger block hidden" id="lUndo" type="button">撤销这一条</button>
+  </div>
+</div>
+<div class="mask hidden" id="rpSheet">
+  <div class="sheet dsheet">
+    <div class="dhead"><h2>重拍照片</h2></div>
+    <div id="rpSheetBody"></div>
+    <div class="dbtns">
+      <button class="btn" id="rpSave" type="button">保存，扫下一台</button>
+      <button class="btn ghost" id="rpCancel" type="button">取消</button>
+    </div>
+    <button class="btn danger block hidden" id="rpUndo" type="button">撤销这一条</button>
   </div>
 </div>
 <div class="mask hidden" id="detail">
@@ -674,6 +790,13 @@ const TYPES = {
     { k: "补资产标签", hidden: true, fixed: "是" },
     { k: "资产标签丢失", hidden: true },                         // 标签核对页点了「当前设备无资产标签」："是"，没有照片；电脑端只记下丢失
   ], extraPhotos: ["资产标签照片"] },
+  // 「重拍照片」页保存的记录：电脑里已有的设备，选几张照片重拍；电脑端审核通过后新照片换上、旧照片删除，别的都不改
+  rephoto: { label: "重拍照片", table: "设备", hidden: true,
+    layout: ["设备编号", "资产编号", "设备名称", "型号", "位置"],
+    fields: [
+    { k: "设备编号" }, { k: "资产编号" }, { k: "设备名称" }, { k: "型号" }, { k: "位置" },
+    { k: "重拍照片", hidden: true, fixed: "是" },
+  ], extraPhotos: ["设备标签照片", "资产标签照片", "铭牌照片"] },
 };
 const PHOTO_COL = "照片";
 // 旧版草稿里设备标签照片叫「标签照片」，读取时当作「设备标签照片」
@@ -1258,7 +1381,7 @@ const $ = id => document.getElementById(id);
 const TYPE_ORDER = ["equipment", "item"];
 let room = "other";
 let group = "";                  // 首页 = ""；设备管理 = "dev"；物品管理 = "item"
-const GROUPS = { dev: { zh: "设备管理", tabs: ["new", "list", "bind", "label", "check", "mv"], types: ["equipment"] }, item: { zh: "物品管理", tabs: ["new", "list", "imv"], types: ["item"] } };
+const GROUPS = { dev: { zh: "设备管理", tabs: ["new", "list", "bind", "label", "check", "rephoto", "mv"], types: ["equipment"] }, item: { zh: "物品管理", tabs: ["new", "list", "imv"], types: ["item"] } };
 let MOVE_STATE = new Map();       // 提交编号 → [P 待审批 / A 已通过 / R 已退回, 说明]（电脑发布的 devices.js 里带）
 let type = "equipment";
 function setRoom(r) { room = "other"; }                                                 // 不再分房间，保留这个函数只是让原来的调用不出错
@@ -1581,8 +1704,10 @@ PATTERNS.push(
 );
 let lang = "zh";
 try { lang = localStorage.getItem("lang") === "vi" ? "vi" : "zh"; } catch {}
-// 嵌入模式（?embed=dm&lang=vi）：查询网站把「设备位置变更」这一页放在自己里面，不显示标题栏 / 菜单，也不改这里记住的上次页面
-const EMBED = /[?&]embed=dm\b/.test(location.search);
+// 嵌入模式（?embed=dm&lang=vi）：查询网站把「设备位置变更」这一页放在自己里面，不显示标题栏 / 菜单，也不改这里记住的上次页面；
+// ?embed=issue#{配件}：查询网站「配件查询」里点一个配件打开的「领取」页
+const ISSUE = /[?&]embed=issue\b/.test(location.search);
+const EMBED = ISSUE || /[?&]embed=dm\b/.test(location.search);
 if (EMBED) {
   const want = /[?&]lang=(vi|zh)\b/.exec(location.search); if (want) lang = want[1];
   document.documentElement.classList.add("embed");
@@ -2210,6 +2335,11 @@ function copyRec(r) {
 }
 
 // ---- 记录列表 -------------------------------------------------------------------------
+// 补资产编号 / 补资产标签 / 重拍照片：对着电脑里已有设备的记录，不是新设备（不查重复、不能编辑复制）
+const SUPPLEMENT_TYPES = ["bind", "label", "rephoto"];
+const REPHOTO_SLOTS = [["photo", "主照片"], ["设备标签照片", "设备标签"], ["资产标签照片", "资产标签"], ["铭牌照片", "铭牌"]];
+const rephotoBlob = (r, k) => k === "photo" ? r.photo : xget(r, k);
+const rephotoNames = r => REPHOTO_SLOTS.filter(([k]) => rephotoBlob(r, k)).map(([, label]) => label);
 const urls = [];
 const sel = new Set();          // 列表里勾选的记录（含已导出的），导出时优先按勾选来
 let listIds = [];
@@ -2229,11 +2359,12 @@ async function renderList() {
     const def = TYPES[r.type];
     const name = displayName(def, r.data);
     const code = r.data[def.fields[0].k], serial = r.data["出厂编号"];
-    const line2 = r.type === "bind" || r.type === "label" ? [code, r.data["资产编号"] ? (lang === "vi" ? "Mã TS " : "资产 ") + r.data["资产编号"] : "", r.data["资产标签丢失"] === "是" ? "资产标签丢失" : ""].filter(Boolean).join(" · ") : def.cardLike ? r.data["库位"] : (nameKeyOf(def) ? [code || "自动编号", serial ? "SN " + serial : ""] : [r.data["资产编号"], r.data["厂商"]]).filter(Boolean).join(" · ");
+    const line2 = SUPPLEMENT_TYPES.includes(r.type) ? [code, r.data["资产编号"] ? (lang === "vi" ? "Mã TS " : "资产 ") + r.data["资产编号"] : "", r.data["资产标签丢失"] === "是" ? "资产标签丢失" : "", r.type === "rephoto" ? rephotoNames(r).map(T).join("、") : ""].filter(Boolean).join(" · ") : def.cardLike ? r.data["库位"] : (nameKeyOf(def) ? [code || "自动编号", serial ? "SN " + serial : ""] : [r.data["资产编号"], r.data["厂商"]]).filter(Boolean).join(" · ");
     const place = r.data["库位"] || r.data["位置"];
     const line3 = def.cardLike ? r.data["备注"] : def.noPhoto ? [r.data["初始库存"] ? "× " + r.data["初始库存"] : "", place].filter(Boolean).join(" · ")
       : [r.type === "fixture" ? "" : r.data["型号"] || r.data["规格"], T(r.data["类别"] || ""), place].filter(Boolean).join(" · ");
-    const pic = r.type === "bind" || r.type === "label" ? { blob: xget(r, "资产标签照片"), shared: false } : recPhoto(r, recs);        // 同型号共用照片：没拍的用同型号那张，淡色显示
+    const pic = r.type === "rephoto" ? { blob: REPHOTO_SLOTS.map(([k]) => rephotoBlob(r, k)).find(Boolean) || null, shared: false }
+      : r.type === "bind" || r.type === "label" ? { blob: xget(r, "资产标签照片"), shared: false } : recPhoto(r, recs);        // 同型号共用照片：没拍的用同型号那张，淡色显示
     let img = `<div class="ph"></div>`;
     if (pic.blob) { const u = URL.createObjectURL(pic.blob); urls.push(u); img = `<img src="${u}" class="${pic.shared ? "shared" : ""}" alt="">`; }
     const d = new Date(r.created), p2 = n => String(n).padStart(2, "0");
@@ -2244,7 +2375,7 @@ async function renderList() {
 // 这条记录的照片：自己有就用自己的，没有就用同型号（同类）里有照片的那条
 function recPhoto(r, recs) {
   if (r.photo) return { blob: r.photo, shared: false };
-  const m = r.type === "fixture" ? "" : r.data["型号"];         // 治具没有型号
+  const m = r.type === "fixture" || SUPPLEMENT_TYPES.includes(r.type) ? "" : r.data["型号"];      // 重拍的照片只是这一台的         // 治具没有型号
   if (m) { const o = recs.find(x => x.photo && x.type === r.type && modelKey(x.type, x.data["型号"]) === modelKey(r.type, m)); if (o) return { blob: o.photo, shared: true }; }
   return { blob: null, shared: false };
 }
@@ -2265,7 +2396,7 @@ async function openDetail(id) {
   $("dBody").innerHTML = (photos ? `<div class="dphotos">${photos}</div>` : "") +
     `<div class="dgrid">${rows}<div class="k">录入时间</div><div class="v">${when}</div><div class="k">状态</div><div class="v">${r.exported ? "已导出" : "待导出"}</div></div>`;
   $("detail").dataset.id = id;
-  $("dEdit").classList.toggle("hidden", r.type === "bind" || r.type === "label"); $("dCopy").classList.toggle("hidden", r.type === "bind" || r.type === "label");
+  $("dEdit").classList.toggle("hidden", SUPPLEMENT_TYPES.includes(r.type)); $("dCopy").classList.toggle("hidden", SUPPLEMENT_TYPES.includes(r.type));
   $("detail").classList.remove("hidden");
 }
 function closeDetail() { $("detail").classList.add("hidden"); dUrls.splice(0).forEach(u => URL.revokeObjectURL(u)); }
@@ -2341,13 +2472,14 @@ function loadAutoDevices() {
     el.onload = () => {
       const d = window.DEVICES;
       if (d && Array.isArray(d.rows)) {
-        AUTO = { at: d.at || "", rows: d.rows.map(r => ({ a: r[0], d: r[1], s: r[2], l: r[3], n: r[4], m: r[5], p: r[6], g: r[7] })),
+        AUTO = { at: d.at || "", rows: d.rows.map(r => ({ a: r[0], d: r[1], s: r[2], l: r[3], n: r[4], m: r[5], p: r[6], g: r[7], f: r[8] || "" })),
           wait: (d.wait || []).map(r => ({ a: r[0], d: r[1], s: r[2], l: r[3], n: r[4], m: r[5], p: r[6] })), staff: Array.isArray(d.staff) ? d.staff : [] };
         devicesLoadedAt = Date.now();
         MOVE_STATE = new Map((d.moves || []).map(m => [m[0], [m[1], m[2] || ""]]));
         rebuildKnown(); paintKnownBar(); renderBind(); renderLabel(); if (typeof renderCheck === "function") renderCheck();
         const cur = document.activeElement; if (cur && cur.dataset && cur.dataset.code && cur.value) checkCodeField(cur, false);
         if (typeof renderMove === "function") { renderMove("dm"); renderMove("im"); paintHome(); }
+        if (ISSUE && typeof checkIssueDev === "function") { checkIssueDev(); checkIssueEmp(); }
       }
       ok();
     };
@@ -2587,8 +2719,9 @@ async function buildPackage() {
     const mine = recs.filter(r => r.type === key);
     if (!mine.length) continue;
     const name = def.table || def.label;
-    if (!tables.has(name)) tables.set(name, { keys: [], extras: def.extraPhotos || [], rows: [] });
+    if (!tables.has(name)) tables.set(name, { keys: [], extras: [], rows: [] });
     const table = tables.get(name);
+    for (const k of def.extraPhotos || []) if (!table.extras.includes(k)) table.extras.push(k);
     for (const f of def.fields) if (!table.keys.includes(f.k)) table.keys.push(f.k);
     table.rows.push(...mine);
   }
@@ -2641,7 +2774,7 @@ function openExportSheet() {
 }
 // 导出 / 上传前再对一遍：保存时清单还没更新、或离线录的，这里补上提醒（补资产编号 / 补资产标签本来就是对着电脑里已有的设备，不查）
 async function exportDupLines(ids) {
-  const recs = (await allRecs()).filter(r => ids.includes(r.id) && r.type !== "bind" && r.type !== "label");
+  const recs = (await allRecs()).filter(r => ids.includes(r.id) && !SUPPLEMENT_TYPES.includes(r.type));
   const lines = [];
   for (const r of recs) {
     const name = r.data["设备名称"] || r.data["治具编号"] || "";
@@ -2744,6 +2877,7 @@ async function saveConnection(text) {
   } catch { toast("没有网络，连上网再连接", 4000); return false; }
   try { localStorage.setItem(INBOX_KEY, JSON.stringify(inbox)); } catch { toast("这个浏览器不让保存设置，换系统浏览器打开再试", 5000); return false; }
   paintUpload(); toast("已连接电脑收件箱，可以上传了", 3500);
+  if (ISSUE) sendIssues(null);                                         // 领取：连接前存下的，现在传
   return true;
 }
 function connectScan() { startScan("connIn"); }
@@ -2790,6 +2924,7 @@ $("tabs").addEventListener("click", e => {
   $("pageBind").classList.toggle("hidden", tab !== "bind");
   $("pageLabel").classList.toggle("hidden", tab !== "label");
   $("pageCheck").classList.toggle("hidden", tab !== "check");
+  $("pageRephoto").classList.toggle("hidden", tab !== "rephoto");
   $("pageMove").classList.toggle("hidden", tab !== "mv");
   $("pageIMove").classList.toggle("hidden", tab !== "imv");
   $("bar").classList.toggle("hidden", !group || tab === "mv" || tab === "imv");
@@ -2802,6 +2937,7 @@ $("tabs").addEventListener("click", e => {
   if (tab === "bind") renderBind();
   if (tab === "label") renderLabel();
   if (tab === "check") renderCheck();
+  if (tab === "rephoto") renderRephoto();
   if (tab === "mv") renderMove("dm");
   if (tab === "imv") renderMove("im");
 });
@@ -3292,6 +3428,172 @@ async function onLabelScan(text) {
   $("lLost").onclick = markLost;
 })();
 
+// ---- 重拍照片：电脑里已有的设备，照片拍错了 / 不清楚就重拍 ------------------------------------------------
+// 扫设备条码或资产编号（或搜索）→ 打开这台设备：四个照片位（主照片、设备标签、资产标签、铭牌）各显示电脑里有没有，
+// 要换哪张就拍哪张 → 保存成一条「重拍照片」记录，和别的记录一起导出 / 上传。电脑「手机数据审核」里新旧照片并排，
+// 通过后新照片换上、旧照片删除；位置和别的信息都不改。devices.js 每行第 9 项是电脑里已有照片的标记（主/设备标签/资产标签/铭牌，"1" = 有）。
+let rpOpen = null;                    // { dev, rec, scanned, photos: { slot: blob }, urls: { slot: url } }：正在拍的这台
+let rpMode = "find", rpShow = 60, rpQuery = "";
+const rpUrls = [];
+const rpKey = (a, d) => codeKey(d) ? "D:" + codeKey(d) : assetKey(a);           // 一台设备：有设备条码用条码，否则用资产编号
+const rpHave = (flags, i) => flags && flags.length === 4 ? flags[i] === "1" : null;   // null = 清单是旧版，不知道
+async function rephotoData() {
+  const recs = (await allRecs()).filter(r => r.type === "rephoto").sort((a, b) => b.created - a.created);
+  return { recs, done: new Map(recs.map(r => [rpKey(r.data["资产编号"], r.data["设备编号"]), r])) };
+}
+async function renderRephoto() {
+  if ($("pageRephoto").classList.contains("hidden")) return;
+  const { recs, done } = await rephotoData();
+  const pend = recs.filter(r => !r.exported).length;
+  const devices = KNOWN.rows.filter(r => r.d || r.a);
+  $("rpStat").innerHTML = devices.length
+    ? `已重拍 <b>${recs.length}</b> 台 · 待导出 <b>${pend}</b>`
+    : "还没有设备清单：请联网打开一次手机端（电脑上要先发布）";
+  $("rpFind").classList.toggle("on", rpMode === "find"); $("rpDone").classList.toggle("on", rpMode === "done");
+  const words = bindWords(rpQuery), urlList = [];
+  const hit = parts => { const k = bindFold(parts.join(" ")); return words.every(w => k.includes(w)); };
+  const rows = rpMode === "find"
+    ? devices.filter(r => hit([r.n, r.m, r.d, r.a, r.s, r.l, r.p])).map(r => ({ key: rpKey(r.a, r.d), asset: r.a, code: r.d, name: r.n, model: r.m, place: r.p, flags: r.f, rec: done.get(rpKey(r.a, r.d)) }))
+    : recs.filter(r => hit([r.data["设备名称"], r.data["型号"], r.data["设备编号"], r.data["资产编号"], r.data["位置"]]))
+      .map(r => ({ key: rpKey(r.data["资产编号"], r.data["设备编号"]), asset: r.data["资产编号"], code: r.data["设备编号"], name: r.data["设备名称"], model: r.data["型号"], place: r.data["位置"], rec: r }));
+  const line = r => {
+    let img = `<div class="ph">${r.rec ? "✓" : ""}</div>`;
+    const blob = r.rec && REPHOTO_SLOTS.map(([k]) => rephotoBlob(r.rec, k)).find(Boolean);
+    if (blob) { const u = URL.createObjectURL(blob); urlList.push(u); img = `<img src="${u}" alt="">`; }
+    const have = r.flags && r.flags.length === 4 ? `已有 ${[...r.flags].filter(x => x === "1").length}/4 张照片` : "";
+    return `<div class="item" data-rp="${safe(r.key)}"><div class="bdpic${r.rec ? " ok" : ""}">${img}</div><div class="t"><div class="n"><span data-raw>${safe(r.name || r.code || r.asset)}</span></div>` +
+      `<div class="s code" data-raw>${safe(idLine(r.asset, r.code) + (r.asset && r.code ? " · " + (lang === "vi" ? "Mã TB " : "设备 ") + r.code : ""))}</div>` +
+      `<div class="s" data-raw>${safe([r.model, r.place].filter(Boolean).join(" · "))}</div>` +
+      (r.rec ? `<div class="s"><span class="tag ${r.rec.exported ? "done" : ""}">${r.rec.exported ? "已导出" : "待导出"}</span> ${safe(rephotoNames(r.rec).map(T).join("、"))}</div>` : have ? `<div class="s">${have}</div>` : "") + `</div></div>`;
+  };
+  $("rpList").innerHTML = rows.length ? rows.slice(0, rpShow).map(line).join("")
+    : `<div class="empty">${!devices.length ? "还没有设备清单" : rpMode === "find" ? "没有找到" : (words.length ? "没有找到" : "还没有重拍过")}</div>`;
+  $("rpMore").classList.toggle("hidden", rows.length <= rpShow);
+  rpUrls.splice(0).forEach(u => URL.revokeObjectURL(u)); rpUrls.push(...urlList);
+}
+function paintRephotoTiles() {
+  if (!rpOpen) return;
+  for (const u of Object.values(rpOpen.urls)) URL.revokeObjectURL(u);
+  rpOpen.urls = {};
+  $("rp_tiles").innerHTML = REPHOTO_SLOTS.map(([k, label], i) => {
+    const blob = rpOpen.photos[k], have = rpHave(rpOpen.dev.flags, i);
+    if (blob) rpOpen.urls[k] = URL.createObjectURL(blob);
+    const now = have === null ? "" : `<div class="now${have ? "" : " no"}">${have ? "电脑里有" : "电脑里没有"}</div>`;
+    return `<div class="rptile${blob ? " new" : ""}"><div class="plabel">${label}</div>${now}` +
+      `<div class="pv">${blob ? `<img src="${rpOpen.urls[k]}" alt="">` : "不换"}</div>` +
+      `<button class="pbtn" type="button" data-rp-shoot="${k}">${blob ? "重拍" : "拍照"}</button>` +
+      (blob ? `<button class="pclr" type="button" data-rp-clear="${k}">不换这张</button>` : "") + `</div>`;
+  }).join("");
+  const n = Object.values(rpOpen.photos).filter(Boolean).length;
+  $("rpSave").textContent = rpOpen.rec ? "保存修改" : n ? `保存（${n} 张），扫下一台` : "保存，扫下一台";
+}
+function openRephoto(row, rec, scanned) {
+  const d = rec ? rec.data : null;
+  const dev = { asset: row.a || (d && d["资产编号"]) || "", code: row.d || (d && d["设备编号"]) || "", name: row.n || (d && d["设备名称"]) || "",
+    model: row.m || (d && d["型号"]) || "", place: row.p !== undefined ? row.p : (d ? d["位置"] : ""), flags: row.f || "" };
+  const photos = {};
+  if (rec) for (const [k] of REPHOTO_SLOTS) { const b = rephotoBlob(rec, k); if (b) photos[k] = b; }
+  rpOpen = { dev, rec: rec || null, scanned: !!scanned, photos, urls: {} };
+  $("rpSheetBody").innerHTML =
+    `<div class="bdcard"><div class="bdname" data-raw>${safe(dev.name || dev.code || dev.asset)}</div><div class="bdsub" data-raw>${safe([dev.model, dev.place].filter(Boolean).join(" · ") || "—")}</div>` +
+    `<div class="lbasset" data-raw>${safe(idLine(dev.asset, dev.code))}</div>${dev.asset && dev.code ? `<div class="bdsub" data-raw>${safe((lang === "vi" ? "Mã TB " : "设备 ") + dev.code)}</div>` : ""}</div>` +
+    `<div class="rpnote">只拍要换的那几张；没拍的保持电脑里原来的。电脑审核通过后，旧照片删除</div><div class="rptiles" id="rp_tiles"></div>`;
+  $("rpUndo").classList.toggle("hidden", !rec);
+  paintRephotoTiles();
+  $("rpSheet").classList.remove("hidden");
+}
+function closeRephoto() {
+  if (rpOpen) for (const u of Object.values(rpOpen.urls)) URL.revokeObjectURL(u);
+  rpOpen = null; $("rpSheet").classList.add("hidden"); $("rpSheetBody").innerHTML = "";
+}
+async function saveRephoto() {
+  if (!rpOpen) return;
+  const photos = rpOpen.photos;
+  if (!REPHOTO_SLOTS.some(([k]) => photos[k])) { toast("请至少拍一张要换的照片"); return; }
+  const dev = rpOpen.dev;
+  const data = { "设备编号": dev.code, "资产编号": dev.asset, "设备名称": dev.name, "型号": dev.model, "位置": dev.place || "", "重拍照片": "是" };
+  const extra = {};
+  for (const [k] of REPHOTO_SLOTS.slice(1)) if (photos[k]) extra[k] = photos[k];
+  try {
+    await putRec(rpOpen.rec ? { ...rpOpen.rec, data, photo: photos.photo || null, extra, exported: false }
+      : { type: "rephoto", data, photo: photos.photo || null, extra, created: Date.now(), exported: false });
+  } catch (e) { toast("保存失败，请重试：" + (e && e.message ? e.message : e)); return; }
+  const next = rpOpen.scanned && !rpOpen.rec;
+  closeRephoto(); refreshCount(); renderRephoto();
+  toast(`已记录 ${dev.name || dev.code || dev.asset}`);
+  if (next) setTimeout(() => startScan("rpScanIn"), 400);                         // 接着扫下一台
+}
+async function undoRephoto() {
+  if (!rpOpen || !rpOpen.rec) return;
+  const r = rpOpen.rec;
+  if (!confirm(T(r.exported ? "撤销这条？它已经导出过了，这里撤销只是在手机上删除，电脑里不会跟着撤销。" : "撤销这条重拍？拍的照片会删掉。"))) return;
+  await delRec(r.id); closeRephoto(); refreshCount(); renderRephoto();
+}
+async function onRephotoScan(text) {
+  const row = findDevice(text) || findByAsset(text);
+  if (!row) {
+    if (navigator.vibrate) navigator.vibrate([250, 100, 250]); beep();
+    toast(KNOWN.rows.some(r => r.d) ? `清单里没有这台设备：${text}` : "还没有设备清单：请联网打开一次手机端（电脑上要先发布），再来扫", 5000);
+    return;
+  }
+  const { done } = await rephotoData();
+  openRephoto(row, done.get(rpKey(row.a, row.d)), true);
+}
+(function setupRephoto() {
+  let shootSlot = "";
+  $("rpScan").onclick = () => startScan("rpScanIn");
+  $("rpScanIn").addEventListener("input", e => { const v = e.target.value; e.target.value = ""; if (v.trim()) onRephotoScan(v); });
+  $("rpQ").addEventListener("input", e => { rpQuery = e.target.value; rpShow = 60; renderRephoto(); });
+  $("rpFind").onclick = () => { rpMode = "find"; rpShow = 60; renderRephoto(); };
+  $("rpDone").onclick = () => { rpMode = "done"; rpShow = 60; renderRephoto(); };
+  $("rpMore").onclick = () => { rpShow += 60; renderRephoto(); };
+  $("rpList").addEventListener("click", async e => {
+    const b = e.target.closest("[data-rp]"); if (!b) return;
+    const key = b.dataset.rp, { done } = await rephotoData(), row = KNOWN.rows.find(r => rpKey(r.a, r.d) === key), rec = done.get(key);
+    if (row || rec) openRephoto(row || {}, rec, false);
+  });
+  $("rpSheet").addEventListener("click", e => {
+    const shoot = e.target.closest("[data-rp-shoot]");
+    if (shoot) { shootSlot = shoot.dataset.rpShoot; $("rpCam").click(); return; }
+    const clear = e.target.closest("[data-rp-clear]");
+    if (clear && rpOpen) { delete rpOpen.photos[clear.dataset.rpClear]; paintRephotoTiles(); }
+  });
+  $("rpCam").addEventListener("change", async e => {
+    const file = e.target.files[0]; e.target.value = ""; if (!file || !rpOpen || !shootSlot) return;
+    try { rpOpen.photos[shootSlot] = await shrink(file, shootSlot === "photo" ? 1280 : 1600); paintRephotoTiles(); }
+    catch { toast("这张图片读不出来，请重拍"); }
+  });
+  $("rpSave").onclick = saveRephoto;
+  $("rpCancel").onclick = closeRephoto;
+  $("rpUndo").onclick = undoRephoto;
+})();
+Object.assign(VI, {
+ "重拍照片": "Chụp lại ảnh",
+ "扫设备条码或资产编号": "Quét mã thiết bị hoặc mã tài sản",
+ "扫到后直接打开这台设备，选要重拍的照片拍好、保存。上传后在电脑「手机数据审核」里通过：新照片换上，旧照片删除": "Quét xong sẽ mở ngay thiết bị đó, chọn ảnh cần chụp lại rồi lưu. Sau khi tải lên, duyệt ở「Duyệt dữ liệu điện thoại」trên máy tính: ảnh mới được thay vào, ảnh cũ bị xóa",
+ "找设备": "Tìm thiết bị",
+ "已重拍的": "Đã chụp lại",
+ "已重拍": "Đã chụp lại",
+ "台 · 待导出": "máy · chờ xuất",
+ "主照片": "Ảnh chính",
+ "设备标签": "Tem thiết bị",
+ "资产标签": "Tem tài sản",
+ "铭牌": "Bảng tên",
+ "电脑里有": "Máy tính đã có",
+ "电脑里没有": "Máy tính chưa có",
+ "不换": "Không thay",
+ "不换这张": "Không thay ảnh này",
+ "只拍要换的那几张；没拍的保持电脑里原来的。电脑审核通过后，旧照片删除": "Chỉ chụp những ảnh cần thay; ảnh không chụp giữ nguyên như trên máy tính. Sau khi máy tính duyệt, ảnh cũ bị xóa",
+ "请至少拍一张要换的照片": "Hãy chụp ít nhất một ảnh cần thay",
+ "还没有重拍过": "Chưa chụp lại lần nào",
+ "撤销这条重拍？拍的照片会删掉。": "Hủy lần chụp lại này? Ảnh đã chụp sẽ bị xóa.",
+});
+PATTERNS.push(
+  [/^已有 (\d)\/4 张照片$/, m => `Đã có ${m[1]}/4 ảnh`],
+  [/^保存（(\d) 张），扫下一台$/, m => `Lưu (${m[1]} ảnh), quét máy tiếp theo`],
+  [/^清单里没有这台设备：(.+)$/, m => `Danh sách không có thiết bị này: ${m[1]}`],
+);
+
 Object.assign(VI, {
  "标签核对": "Đối chiếu tem",
  "要补照片": "Cần bổ sung ảnh",
@@ -3483,7 +3785,7 @@ function showGroup(g, tab) {
   $("crumb").classList.toggle("hidden", home);
   $("tabs").classList.toggle("hidden", home);
   if (home) {
-    for (const id of ["pageNew", "pageList", "pageBind", "pageLabel", "pageCheck", "pageMove", "pageIMove", "bar"]) $(id).classList.add("hidden");
+    for (const id of ["pageNew", "pageList", "pageBind", "pageLabel", "pageCheck", "pageRephoto", "pageMove", "pageIMove", "bar"]) $(id).classList.add("hidden");
     try { localStorage.setItem("navLast", ""); } catch {}
     paintHome(); $("main").scrollTo({ top: 0 });
     return;
@@ -3491,6 +3793,8 @@ function showGroup(g, tab) {
   const G = GROUPS[group];
   $("crumbTitle").textContent = G.zh;
   for (const b of $("tabs").children) b.classList.toggle("hidden", !G.tabs.includes(b.dataset.tab) || b.dataset.tab === "list");     // 已记录在「统计」页里，不单列
+  const shown = [...$("tabs").children].filter(b => !b.classList.contains("hidden")).length;
+  $("tabs").style.gridTemplateColumns = `repeat(${Math.min(3, shown)}, 1fr)`;          // 3 个一排；物品管理只有 2 个就一排 2 个
   $("roomLabel").textContent = group === "dev" ? "设备统计" : "物品统计";
   const was = type;
   if (!G.types.includes(type)) type = G.types[0];
@@ -3786,7 +4090,7 @@ function paintHome() {
 Object.assign(VI, {
   "设备管理": "Quản lý thiết bị", "物品管理": "Quản lý vật tư", "‹ 首页": "‹ Trang chủ", "设备统计": "Thống kê thiết bị", "物品统计": "Thống kê vật tư",
   "设备位置变更": "Đổi vị trí thiết bị", "物品位置变更": "Đổi vị trí vật tư", "记录": "Ghi", "已记录": "Đã ghi",
-  "设备统计 · 补资产编号 · 补资产标签 · 标签核对 · 设备位置变更": "Thống kê · Bổ sung mã tài sản · Bổ sung tem · Đối chiếu tem · Đổi vị trí",
+  "设备统计 · 补资产编号 · 补资产标签 · 标签核对 · 重拍照片 · 设备位置变更": "Thống kê · Bổ sung mã tài sản · Bổ sung tem · Đối chiếu tem · Chụp lại ảnh · Đổi vị trí",
   "物品统计 · 物品位置变更": "Thống kê vật tư · Đổi vị trí vật tư",
   "新位置": "Vị trí mới", "提交位置变更": "Gửi đổi vị trí", "清空清单": "Xóa danh sách", "上传位置变更": "Tải lên đổi vị trí", "我提交的": "Đã gửi",
   "请输入员工ID": "Nhập mã nhân viên", "7位数字。电脑上会记下是谁提交的位置变更。": "7 chữ số. Máy tính sẽ ghi lại ai đã gửi đổi vị trí.",
@@ -3805,7 +4109,243 @@ Object.assign(VI, {
   "第一次使用：连接电脑": "Lần đầu: kết nối máy tính", "请扫描电脑上「手机连接二维码」，只需要这一次，以后不用再扫。": "Hãy quét「mã QR kết nối điện thoại」trên máy tính, chỉ cần một lần, sau này không cần quét lại.", "扫码连接电脑": "Quét mã kết nối máy tính", "粘贴连接码": "Dán mã kết nối",
 });
 setupMove("dm"); setupMove("im");
+
+// ---- 领取（查询网站 → 配件查询 → 点一个配件；?embed=issue#{配件}）--------------------------------------------------
+// 数量、线别（FHA / FHV / FBC / FBV + 线号）、设备条码、领取人ID 都填好才能提交。提交后传到电脑收件箱（领取.csv），电脑收到就直接记成
+// 「领用」（不用审核）。提交过的存在这台手机里（issueReqs），「我领取的」显示电脑记上没有（查询网站 data.js 里的 issues）。
+const IS_KEY = "issueReqs";
+let isPart = null, isLine = "", isDevHit = null;
+const loadIssues = () => { const v = jget(IS_KEY, []); return Array.isArray(v) ? v : []; };
+function saveIssues(list) {
+  const old = Date.now() - 30 * 864e5;
+  return jset(IS_KEY, list.filter(r => !r.sent || r.t > old).slice(-200));
+}
+// 电脑记上没有：外面的查询网站（同一个网址）发布的 data.js 里带着 [[提交编号, A 已记录 / R 没记上 / X 仓库已取消, 原因]]
+function issueStates() {
+  try { const q = window.parent !== window && window.parent.QUERY; return new Map(((q && q.issues) || []).map(x => [x[0], [x[1], x[2] || ""]])); }
+  catch { return new Map(); }
+}
+function readIssuePart() {
+  try {
+    const v = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+    if (!v || !v.c) return null;
+    const url = u => typeof u === "string" && /^https?:\/\/[^'"()\s\\]+$/.test(u);          // the pictures: plain web addresses only
+    if (!(Array.isArray(v.i) && url(v.i[0]) && v.i[1] >= 0 && v.i[1] < 100)) v.i = null;
+    if (!url(v.z)) v.z = "";
+    return v;
+  } catch { return null; }
+}
+const isPick = s => { const i = String(s || "").indexOf(" / "); return i < 0 ? s : lang === "vi" ? s.slice(i + 3) : s.slice(0, i); };   // 电脑的中越文说明取一半
+const shelfQty = p => (p.w || []).filter(x => x[2] !== "S").reduce((n, x) => n + (+x[1] || 0), 0);
+const isLineValue = () => { const n = parseInt($("isLineNo").value, 10); return isLine && n > 0 && n < 100 ? `${isLine}-${String(n).padStart(2, "0")}` : ""; };
+function paintIssuePart() {
+  const p = isPart, box = $("isPart");
+  $("isForm").classList.toggle("hidden", !p);
+  if (!p) { box.innerHTML = `<div class="hint">没有收到配件信息，请返回配件查询，重新点一个配件</div>`; return; }
+  const name = lang === "vi" && p.v ? p.v : p.n, sub = [p.s, p.b].filter(Boolean).join(" · ");
+  const pic = p.i ? `<div class="ispic${p.z ? " z" : ""}" id="isPic" style="background-image:url('${safe(p.i[0])}');background-size:640px 640px;background-position:-${p.i[1] % 10 * 64}px -${Math.floor(p.i[1] / 10) * 64}px"></div>` : `<div class="ispic">🔩</div>`;
+  const where = (p.w || []).length ? `<div class="iswh">${p.w.map(x => `<div><span class="loc" data-raw>${safe(x[0] || "")}</span>${x[2] ? `<span class="k">${x[2] === "S" ? "仓库" : "货架"}</span>` : ""}<span class="q" data-raw>${safe(x[1])}</span></div>`).join("")}</div>`
+    : `<div class="isnote warn">现在没有库存</div>`;
+  box.innerHTML = `${pic}<div class="isinfo"><div class="nm" data-raw>${safe(name)}</div>${sub ? `<div class="sp" data-raw>${safe(sub)}</div>` : ""}${where}</div>`;
+  $("isUnit").textContent = p.u || "";
+}
+function resetIssueForm() {
+  isLine = ""; isDevHit = null;
+  for (const id of ["isQty", "isLineNo", "isDev", "isEmp"]) { $(id).value = ""; $(id).classList.remove("bad"); }
+  $("isLine").classList.remove("bad");
+  $("isDone").classList.add("hidden");
+  paintIssueLine(); checkIssueQty(); checkIssueDev(); checkIssueEmp();
+}
+function checkIssueQty() {
+  const q = parseInt($("isQty").value, 10), note = $("isQtyNote"), shelf = isPart ? shelfQty(isPart) : 0;
+  if (isPart && q > shelf) { note.className = "isnote warn"; note.textContent = `货架上只有 ${shelf} 个，电脑照样记下，多出的不扣库存`; }
+  else { note.className = "isnote"; note.textContent = ""; }
+}
+function recentIssueValues(key) {
+  const staff = AUTO.staff || [], ok = r => r[key] && (key !== "emp" || !staff.length || staff.includes(r.emp));
+  return [...new Set(loadIssues().slice().reverse().filter(ok).map(r => r[key]))].slice(0, 4);
+}
+function paintIssueLine() {
+  for (const b of $("isLine").children) b.classList.toggle("on", b.dataset.l === isLine);
+  const v = isLineValue();
+  $("isLineView").textContent = v ? `线别：${v}` : "";
+  const recent = recentIssueValues("line").filter(x => x !== v);
+  $("isLineHits").innerHTML = recent.map(x => `<button type="button" class="chip" data-raw data-isline="${safe(x)}">${safe(x)}</button>`).join("");
+}
+function checkIssueDev() {
+  const v = $("isDev").value.trim(), note = $("isDevNote");
+  isDevHit = null;
+  if (!v) { note.className = "isnote"; note.innerHTML = ""; return; }
+  const byCode = findDevice(v), r = byCode || findByAsset(v);
+  if (r) {
+    isDevHit = r;
+    const what = [r.n, r.m].filter(Boolean).join(" · ");
+    note.className = "isnote ok";
+    note.innerHTML = `✓ <span data-raw>${safe(what || r.d)}</span>${codeKey(r.d) !== codeKey(v) ? ` <span>设备条码</span> <b data-raw>${safe(r.d)}</b>` : ""}${r.p ? ` <span data-raw>· ${safe(r.p)}</span>` : ""}`;
+  } else if (noList()) { note.className = "isnote"; note.textContent = "设备清单还没加载，按输入的条码提交"; }
+  else { note.className = "isnote warn"; note.textContent = "设备清单里没有这个条码，请再核对一下"; }
+}
+function checkIssueEmp() {
+  const v = $("isEmp").value, staff = AUTO.staff || [], note = $("isEmpNote");
+  const hits = v.length >= 7 ? [] : v ? empKnown().filter(x => x.startsWith(v)).slice(0, 6) : recentIssueValues("emp");
+  $("isEmpHits").innerHTML = hits.map(x => `<button type="button" class="chip" data-raw data-isemp="${x}">${x}</button>`).join("");
+  if (!EMP_RE.test(v)) { note.className = "isnote"; note.textContent = ""; return; }
+  if (staff.length && !staff.includes(v)) { note.className = "isnote err"; note.textContent = "员工管理里没有这个ID，不能领取。请先让仓库在电脑上添加这个员工"; return; }
+  note.className = "isnote ok"; note.textContent = staff.length ? "✓ 员工管理里有这个ID" : "";
+}
+function issueStatus(r, states) {
+  const s = states.get(r.uid);
+  if (s) return s[0] === "A" ? ["a", "已记录", ""] : s[0] === "R" ? ["r", "没记上", s[1]] : ["x", "仓库已取消", ""];
+  return r.sent ? ["w", "已上传，等电脑记录", ""] : ["n", "还没上传", ""];
+}
+function renderIssueMine() {
+  const list = loadIssues().slice().reverse().slice(0, 15), states = issueStates();
+  if (!list.length) { $("isMine").classList.add("hidden"); return; }
+  $("isMine").classList.remove("hidden");
+  const unsent = list.some(r => !r.sent);
+  $("isMine").innerHTML = `<div class="ishead">我领取的</div>${list.map(r => {
+    const [k, text, why] = issueStatus(r, states);
+    return `<div class="isrec"><div class="h"><span class="n"><span data-raw>${safe(lang === "vi" && r.v ? r.v : r.n)}${r.s ? " " + safe(r.s) : ""} ×${r.qty}</span></span><span class="st ${k}">${text}</span></div>
+      <div class="m" data-raw>${safe(fmtWhen(r.t).slice(5))} · ${safe(r.line)} · ${safe(r.dev)} · ${safe(r.emp)}</div>
+      ${k === "r" ? `<div class="why"><span data-raw>${safe(isPick(why))}</span><span>（请找仓库在电脑「领取记录」里处理，不要重复提交）</span></div>` : ""}</div>`;
+  }).join("")}${unsent ? `<button type="button" class="btn block" data-isup="1">上传没传上去的</button>` : ""}`;
+}
+function issuesZip(list) {
+  const me = phoneId(), head = ["手机", "提交编号", "提交时间", "时间戳", "配件编号", "配件名称", "规格", "数量", "线别", "设备条码", "员工ID"];
+  const lines = [head.map(csvCell).join(",")];
+  for (const r of list) lines.push([me, r.uid, fmtWhen(r.t), String(r.t), r.c, r.n || "", r.s || "", String(r.qty), r.line, r.dev, r.emp].map(v => csvCell(String(v))).join(","));
+  return makeZip([{ name: "领取.csv", data: new TextEncoder().encode("\ufeff" + lines.join("\r\n") + "\r\n") }]);
+}
+// 传还没传的（uids 为空：全部）。没连接电脑：弹出「连接电脑」；没网：留在手机里，联网或下次打开这一页再传
+let isSending = false;
+async function sendIssues(uids, quiet) {
+  if (isSending) return "busy";
+  const list = loadIssues().filter(r => !r.sent && (!uids || uids.includes(r.uid)));
+  if (!list.length) return "none";
+  const inbox = loadInbox();
+  if (!inbox) { if (!quiet) $("connectAsk").classList.remove("hidden"); return "noinbox"; }
+  isSending = true;
+  try {
+    const res = await inboxPutZip(inbox, issuesZip(list));
+    if (res.status === 200 || res.status === 201) {
+      const done = new Set(list.map(r => r.uid)), all = loadIssues();
+      for (const r of all) if (done.has(r.uid)) r.sent = true;
+      saveIssues(all); renderIssueMine();
+      return "ok";
+    }
+    if (!quiet) toast(inboxProblem(res.status), 6000);
+    return "fail";
+  } catch {
+    if (!quiet) toast("没有网络：已存在手机里，联网后打开这一页会自动再传", 5000);
+    return "offline";
+  } finally { isSending = false; }
+}
+async function submitIssue() {
+  const p = isPart; if (!p) return;
+  const qty = parseInt($("isQty").value, 10), line = isLineValue(), devText = $("isDev").value.trim(), emp = $("isEmp").value.trim(), staff = AUTO.staff || [];
+  const bad = (id, msg) => { $(id).classList.add("bad"); $(id).focus(); toast(msg, 3500); };
+  if (!(qty > 0)) return bad("isQty", "请填写领取数量");
+  if (!isLine) { $("isLine").classList.add("bad"); $("isLine").scrollIntoView({ block: "center" }); toast("请选择线别：FHA / FHV / FBC / FBV", 3500); return; }
+  if (!line) return bad("isLineNo", "请填写线号（1～99）");
+  if (!devText) return bad("isDev", "请扫描或填写设备条码");
+  if (!EMP_RE.test(emp)) return bad("isEmp", "领取人ID必须是7位数字");
+  if (staff.length && !staff.includes(emp)) return bad("isEmp", "员工管理里没有这个ID，不能领取");
+  checkIssueDev();
+  const dev = isDevHit ? isDevHit.d : devText.replace(/\s+/g, "").toUpperCase();
+  const name = lang === "vi" && p.v ? p.v : p.n, shelf = shelfQty(p);
+  const recent = loadIssues().some(r => r.c === p.c && r.qty === qty && r.line === line && r.dev === dev && r.emp === emp && Date.now() - r.t < 5 * 60000);
+  const warn = [];
+  if (!isDevHit && !noList()) warn.push("⚠ " + T("设备清单里没有这个条码"));
+  if (qty > shelf) warn.push("⚠ " + T(`货架上只有 ${shelf} 个，电脑照样记下，多出的不扣库存`));
+  if (recent) warn.push("⚠ " + T("5 分钟内已经提交过一样的领取"));
+  const sep = lang === "vi" ? ": " : "：";
+  const msg = [`${T("确认领取")}${sep}${name}${p.s ? " " + p.s : ""} ×${qty}${p.u ? " " + p.u : ""}`, `${T("线别")}${sep}${line}`, `${T("设备条码")}${sep}${dev}`, `${T("领取人ID")}${sep}${emp}`,
+    ...warn, "", T("提交后直接记录，手机上不能撤回。")].join("\n");
+  if (!confirm(msg)) return;
+  const uid = `${phoneId()}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+  const rec = { uid, t: Date.now(), c: p.c, n: p.n, v: p.v || "", s: p.s || "", u: p.u || "", qty, line, dev, emp, sent: false };
+  const list = loadIssues(); list.push(rec);
+  if (!saveIssues(list)) return;
+  empRemember(emp);
+  $("isForm").classList.add("hidden");
+  const done = $("isDone");
+  done.innerHTML = `<div class="big">✓</div><h3>已提交</h3><div class="sum" data-raw>${safe(name)}${p.s ? " " + safe(p.s) : ""} ×${qty} · ${safe(line)} · ${safe(dev)} · ${safe(emp)}</div>
+    <div class="hint" id="isDoneSt">正在上传…</div>
+    <button type="button" class="btn block" data-isback="1">返回配件查询</button><button type="button" class="btn ghost block" data-isagain="1">这个配件再领一次</button>`;
+  done.classList.remove("hidden");
+  renderIssueMine(); $("main").scrollTo({ top: 0 });
+  const r = await sendIssues([uid]);
+  const st = $("isDoneSt");
+  if (st) st.textContent = r === "ok" ? "已上传，电脑几分钟内记到「领取记录」里" : r === "noinbox" ? "这台手机还没连接电脑：连接后会自动上传" : "还没传上去：已存在手机里，联网后打开这一页会自动再传";
+}
+function openIssuePage() {
+  for (const id of ["pageHome", "pageNew", "pageList", "pageBind", "pageLabel", "pageCheck", "pageRephoto", "pageMove", "pageIMove", "bar"]) $(id).classList.add("hidden");
+  $("pageIssue").classList.remove("hidden");
+  isPart = readIssuePart(); paintIssuePart(); resetIssueForm(); renderIssueMine();
+  sendIssues(null, true);                                                // 上次没传上去的
+  try { if (window.parent !== window) window.parent.postMessage({ mesIssue: "ready" }, "*"); } catch {}
+}
+function issueBack() {
+  try { if (window.parent !== window) { window.parent.postMessage({ mesIssue: "back" }, "*"); return; } } catch {}
+  history.back();
+}
+function setupIssue() {
+  window.addEventListener("hashchange", () => { if (!ISSUE) return; isPart = readIssuePart(); paintIssuePart(); resetIssueForm(); renderIssueMine(); $("main").scrollTo({ top: 0 }); });
+  window.addEventListener("online", () => { if (ISSUE) sendIssues(null, true); });
+  document.addEventListener("visibilitychange", () => { if (ISSUE && !document.hidden) { renderIssueMine(); sendIssues(null, true); } });
+  const digits = (id, max) => $(id).addEventListener("input", () => { const el = $(id); el.value = el.value.replace(/\D/g, "").slice(0, max); el.classList.remove("bad"); });
+  digits("isQty", 4); digits("isLineNo", 2); digits("isEmp", 7);
+  $("isQty").addEventListener("input", checkIssueQty);
+  $("isLineNo").addEventListener("input", paintIssueLine);
+  $("isEmp").addEventListener("input", checkIssueEmp);
+  $("isDev").addEventListener("input", () => { $("isDev").classList.remove("bad"); checkIssueDev(); });
+  const step = d => { const q = Math.max(0, (parseInt($("isQty").value, 10) || 0) + d); $("isQty").value = q || ""; $("isQty").classList.remove("bad"); checkIssueQty(); };
+  $("isMinus").onclick = () => step(-1); $("isPlus").onclick = () => step(1);
+  $("isLine").addEventListener("click", e => { const b = e.target.closest("[data-l]"); if (!b) return; isLine = b.dataset.l; $("isLine").classList.remove("bad"); paintIssueLine(); if (!$("isLineNo").value) $("isLineNo").focus(); });
+  $("isScan").onclick = () => startScan("isDev");
+  $("isSubmit").onclick = () => submitIssue();
+  $("pageIssue").addEventListener("click", e => {
+    const t = e.target;
+    const ln = t.closest("[data-isline]");
+    if (ln) { const [a, b] = ln.dataset.isline.split("-"); isLine = a; $("isLineNo").value = String(parseInt(b, 10) || ""); $("isLineNo").classList.remove("bad"); $("isLine").classList.remove("bad"); paintIssueLine(); return; }
+    const em = t.closest("[data-isemp]");
+    if (em) { $("isEmp").value = em.dataset.isemp; $("isEmp").classList.remove("bad"); checkIssueEmp(); return; }
+    if (t.closest("#isPic") && isPart && isPart.z) { $("lbImg").src = isPart.z; $("lb").classList.remove("hidden"); return; }
+    if (t.closest("[data-isup]")) { sendIssues(null).then(r => { if (r === "ok") toast("已上传，电脑几分钟内记到「领取记录」里", 3500); }); return; }
+    if (t.closest("[data-isback]")) { issueBack(); return; }
+    if (t.closest("[data-isagain]")) { resetIssueForm(); $("isForm").classList.remove("hidden"); $("main").scrollTo({ top: 0 }); }
+  });
+}
+setupIssue();
+Object.assign(VI, {
+  "领取数量": "Số lượng lĩnh", "线别": "Chuyền", "设备条码": "Mã vạch thiết bị", "领取人ID": "Mã người lĩnh", "提交领取": "Gửi phiếu lĩnh",
+  "线号：填数字，例如 3": "Số chuyền: nhập số, ví dụ 3", "扫码，或输入设备条码 / 资产编号": "Quét mã, hoặc nhập mã vạch thiết bị / mã tài sản",
+  "7位数字，例如 1802392": "7 chữ số, ví dụ 1802392",
+  "提交后不用审核：电脑收到后直接记到「领取记录」里，并扣货架库存（一般几分钟内）。": "Gửi xong không cần duyệt: máy tính nhận được sẽ ghi thẳng vào「Lịch sử lĩnh」và trừ tồn kho trên kệ (thường trong vài phút).",
+  "没有收到配件信息，请返回配件查询，重新点一个配件": "Chưa nhận được thông tin phụ tùng, hãy quay lại tra cứu phụ tùng và chọn lại",
+  "仓库": "Kho", "现在没有库存": "Hiện không còn tồn kho",
+  "设备清单还没加载，按输入的条码提交": "Danh sách thiết bị chưa tải xong, sẽ gửi theo mã đã nhập",
+  "设备清单里没有这个条码，请再核对一下": "Danh sách thiết bị không có mã này, hãy kiểm tra lại", "设备清单里没有这个条码": "Danh sách thiết bị không có mã này",
+  "员工管理里没有这个ID，不能领取。请先让仓库在电脑上添加这个员工": "Quản lý nhân viên không có mã này, không lĩnh được. Hãy nhờ kho thêm nhân viên này trên máy tính trước",
+  "员工管理里没有这个ID，不能领取": "Quản lý nhân viên không có mã này, không lĩnh được", "✓ 员工管理里有这个ID": "✓ Quản lý nhân viên có mã này",
+  "已记录": "Đã ghi", "没记上": "Chưa ghi được", "仓库已取消": "Kho đã hủy", "已上传，等电脑记录": "Đã tải lên, chờ máy tính ghi", "还没上传": "Chưa tải lên",
+  "我领取的": "Phiếu lĩnh của tôi", "上传没传上去的": "Tải lên các phiếu chưa gửi được",
+  "（请找仓库在电脑「领取记录」里处理，不要重复提交）": " (hãy nhờ kho xử lý trong「Lịch sử lĩnh」trên máy tính, đừng gửi lại)",
+  "没有网络：已存在手机里，联网后打开这一页会自动再传": "Không có mạng: đã lưu trong điện thoại, có mạng rồi mở lại trang này sẽ tự gửi lại",
+  "请填写领取数量": "Hãy nhập số lượng lĩnh", "请选择线别：FHA / FHV / FBC / FBV": "Hãy chọn chuyền: FHA / FHV / FBC / FBV", "请填写线号（1～99）": "Hãy nhập số chuyền (1～99)",
+  "请扫描或填写设备条码": "Hãy quét hoặc nhập mã vạch thiết bị", "领取人ID必须是7位数字": "Mã người lĩnh phải là 7 chữ số",
+  "5 分钟内已经提交过一样的领取": "Trong 5 phút đã gửi một phiếu lĩnh giống hệt", "确认领取": "Xác nhận lĩnh", "提交后直接记录，手机上不能撤回。": "Gửi xong sẽ ghi ngay, không rút lại được trên điện thoại.",
+  "已提交": "Đã gửi", "正在上传…": "Đang tải lên…", "返回配件查询": "Quay lại tra cứu phụ tùng", "这个配件再领一次": "Lĩnh phụ tùng này thêm lần nữa",
+  "已上传，电脑几分钟内记到「领取记录」里": "Đã tải lên, máy tính sẽ ghi vào「Lịch sử lĩnh」trong vài phút",
+  "这台手机还没连接电脑：连接后会自动上传": "Điện thoại này chưa kết nối máy tính: kết nối xong sẽ tự tải lên",
+  "还没传上去：已存在手机里，联网后打开这一页会自动再传": "Chưa gửi được: đã lưu trong điện thoại, có mạng rồi mở lại trang này sẽ tự gửi lại",
+});
+PATTERNS.push(
+  [/^货架上只有 (\d+) 个，电脑照样记下，多出的不扣库存$/, m => `Trên kệ chỉ còn ${m[1]}, máy tính vẫn ghi, phần dư không trừ tồn kho`],
+  [/^线别：(.+)$/, m => `Chuyền: ${m[1]}`]
+);
 function initNav() {
+  if (ISSUE) { openIssuePage(); return; }
   if (EMBED) { showGroup("dev", "mv"); return; }
   const last = (() => { try { return localStorage.getItem("navLast") || ""; } catch { return ""; } })(), [g, tab] = last.split(":");
   showGroup(GROUPS[g] ? g : "", tab);
